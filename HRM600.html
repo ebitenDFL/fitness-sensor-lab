@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout Monitor · HRM 600</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1320;--panel:#151e2d;--line:#2a384b;--muted:#9aaac0;--lime:#c8f77c;--blue:#83c8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f6fc;font:16px system-ui,sans-serif}main{max-width:1130px;margin:auto;padding:36px 24px 48px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em}h2{font-size:17px}p,.muted{color:var(--muted)}button{font:inherit;font-weight:700;padding:11px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer}button.primary{background:var(--lime);color:#16220b;border-color:var(--lime)}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{margin:24px 0 12px;min-height:24px;color:var(--muted)}.status.live{color:var(--lime)}.grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.4fr);gap:12px}.card,details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.hero{display:flex;flex-direction:column;justify-content:space-between;min-height:230px}.number{font-size:clamp(54px,9vw,100px);font-weight:750;letter-spacing:-.08em;color:var(--lime);line-height:1}.unit{font-size:18px;font-weight:600;color:var(--muted);margin-left:8px}.chart{width:100%;height:150px;display:block;margin-top:12px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}.value{font-size:26px;font-weight:700;margin:7px 0 0;overflow-wrap:anywhere}.label{color:var(--muted);font-size:14px}.chart-note,small{font-size:14px;color:var(--muted)}details{margin-top:12px}summary{font-weight:700;cursor:pointer}details p,details dl{margin-top:12px}dl{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:7px 15px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}footer{padding-top:16px;color:var(--muted);font-size:14px}a{color:var(--blue)}@media(max-width:650px){main{padding:24px 14px}.grid{grid-template-columns:1fr}.hero{min-height:155px}}
+.session{margin:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.session strong,.clock{font-variant-numeric:tabular-nums;letter-spacing:-.05em}.session strong{font-size:clamp(32px,6vw,60px);line-height:1}.training{display:grid;grid-template-columns:1fr 1.65fr;gap:12px}.training .card{display:grid;align-content:space-between;min-height:207px}.clock{font-size:clamp(44px,8vw,85px);line-height:1}.phase-set{color:var(--lime)}.phase-rest{color:var(--blue)}.actions.workout button{flex:1;min-width:100px;min-height:53px}.actions.workout button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-4px}.actions.workout{margin-top:14px}.rest-button{background:var(--blue);color:#122334}.end-button{color:#ffc6b6}.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}.summary-strip strong{display:block;margin-top:7px;font-size:clamp(19px,3.8vw,30px);font-variant-numeric:tabular-nums}.profile{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.profile select{max-width:215px}.profile input,.profile select,dialog input,dialog select{font:inherit;background:#101827;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px}dialog{width:min(450px,calc(100% - 30px));border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;padding:22px}dialog::backdrop{background:#090e19c9}.profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.profile-fields label{display:grid;gap:5px;font-size:14px}.profile-fields input,.profile-fields select{width:100%}.wide{grid-column:1/-1}.report-actions{justify-content:flex-end;margin-top:12px}.sensor-details>.grid{margin-top:12px;display:block}.status{margin:12px 0}.support-note{min-height:19px;display:block}.heart-live{color:var(--lime)}@media(max-width:650px){.training{grid-template-columns:1fr 1fr}.training .card{min-height:145px;padding:12px}.summary-strip{grid-template-columns:1fr 1fr}.actions.workout button{flex:1 0 40%}.unit{font-size:14px}.number{font-size:clamp(42px,10vw,74px)}}
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#d9d9d9;--muted:#525252;--lime:#276248;--blue:#1759a6}body{color:#111}.card,details{box-shadow:0 2px 9px #11111108}.number{color:#111}.phase-set{color:#276248}.phase-rest{color:#1759a6}button.primary{background:#141414;color:#fff;border-color:#141414}.rest-button{background:#e5efff;color:#123b6a}.end-button{color:#9e1d2a}.status.live{color:#276248}.profile input,.profile select,dialog input,dialog select,.set-editor input,.set-editor select{background:white;color:#111;border:1px solid #adadad}.profile select,.set-editor select,dialog select{font:inherit}.set-editor input,.set-editor select{width:100%;font:inherit;padding:8px;border-radius:7px}.report-actions button.primary{margin-left:auto}.brand-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.brand-slot{min-width:145px;min-height:54px;padding:7px 12px;display:flex;align-items:center;justify-content:center;border:1px dashed #bcbcbc;border-radius:9px}.brand-slot:has(img:not([hidden])){border-color:transparent;justify-content:flex-start;padding-left:0}.brand-slot img{max-width:240px;max-height:57px;object-fit:contain}.file-label{cursor:pointer;display:inline-block;font-weight:650;font-size:14px;text-decoration:underline;padding:10px 4px}.file-label:focus-within{outline:2px solid var(--blue)}.file-label input{position:absolute;width:1px;height:1px;opacity:0}.zone-tag{font-size:15px;font-weight:720}.zone-key{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.zone-key span{font-size:13px;font-weight:700}.set-editor{display:grid;grid-template-columns:minmax(80px,.7fr) minmax(165px,2fr) minmax(75px,.7fr) minmax(85px,.8fr);gap:8px;align-items:end;padding:9px 0;border-top:1px solid var(--line)}.set-editor label{display:grid;gap:3px;font-size:14px;color:var(--muted)}.set-number{align-self:center}.export-intro{margin:12px 0}.report-tools{margin-top:12px}.report-tools .bar{margin-bottom:10px}.exercise-list{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow:auto}.exercise-list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.exercise-list button{padding:5px 9px;font-size:14px}[hidden]{display:none!important}@media(max-width:650px){.set-editor{grid-template-columns:1fr 1fr}.set-editor .set-exercise{grid-column:1/-1;grid-row:2}.set-number{grid-column:1/-1}.report-actions button.primary{margin-left:0}}
+.set-group{padding:11px 0;border-top:1px solid var(--line)}.set-group .bar{margin:0 0 2px}.set-editor{grid-template-columns:minmax(145px,2fr) minmax(75px,.6fr) minmax(85px,.7fr) 96px;border-top:0;padding:6px 0}.add-set-exercise,.remove-set-exercise{font-size:14px;padding:7px 9px}.set-editor .set-exercise{grid-column:auto;grid-row:auto}.remove-set-exercise{justify-self:end}@media(max-width:650px){.set-editor{grid-template-columns:1fr 1fr}.set-editor .set-exercise{grid-column:1/-1}.remove-set-exercise{grid-column:1/-1}}
+.brand-bar{justify-content:flex-start;flex-wrap:nowrap;border:0;margin:0;padding:0;min-width:0;gap:clamp(10px,2vw,23px)}.brand-bar .brand-slot{flex-shrink:0;min-width:0;min-height:43px;padding:6px 9px}.brand-bar .brand-slot:has(img:not([hidden])){padding:0}.brand-bar .brand-slot img{max-width:clamp(70px,21vw,188px);max-height:54px}.brand-bar h1{font-size:clamp(24px,5.4vw,48px)}.brand-options{align-items:center;margin-top:9px}.brand-options button{font-size:14px;padding:7px 10px}footer{border-top:1px solid var(--line);margin-top:20px}
+.plan-control{margin:12px 0}.plan-control select{font:inherit;padding:8px;min-width:0;max-width:100%}.plan-control .actions{align-items:center}.plan-row{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.plan-row label{display:grid;gap:4px;margin:7px 0}.plan-row .actions{margin-top:6px}.plan-context{margin:0 0 7px}.clock.rest-urgent{color:#a3192b}.rest-overlay{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;background:#171717;color:#fff;text-align:center}.rest-overlay strong{color:#ff8190;font-size:clamp(88px,27vw,230px);line-height:1;font-variant-numeric:tabular-nums}.rest-overlay .actions{justify-content:center}.rest-overlay button{background:#fff;color:#111}.rest-options>label{display:block;margin:10px 0}.rest-options input[type=number]{max-width:100px}
+</style></head><body><main>
+<header><div class="brand-bar"><div class="brand-slot"><img id="brandLogo" alt="Workout logo" hidden><span id="brandPlaceholder" class="label">Your logo</span></div><h1>Workout Monitor</h1></div><div class="actions"><button id="connect">Connect sensor</button><button id="moreDevices" title="Look for a heart-rate sensor that did not appear in the first list">More devices</button><button id="disconnect" disabled>Disconnect</button></div></header>
+<section class="card session" aria-label="Session"><div><div class="label">Session time</div><strong id="sessionTime">00:00</strong></div><div class="profile"><label class="label" for="profileSelect">Profile</label><select id="profileSelect"></select><button id="editProfile">Profiles</button><button id="openCloud" type="button">Online profiles</button></div></section>
+<div id="status" class="status" role="status">Wake your sensor or turn on heart-rate broadcast, then connect.</div>
+<section class="training" aria-label="Live workout">
+<article class="card"><h2>Heart rate</h2><div><span id="bpm" class="number">—</span><span class="unit">bpm</span></div><div><div id="liveZone" class="zone-tag"></div><small id="range">Session min / avg / max</small></div></article>
+<article class="card"><h2 id="phase" aria-live="polite">Ready</h2><strong id="phaseTime" class="clock">00:00</strong><small id="phaseHint">Press SET to start</small></article>
+</section>
+<div class="actions workout"><button class="primary" id="startSet" aria-pressed="false">SET</button><button class="rest-button" id="startRest" aria-pressed="false" disabled>REST</button><button id="resetWorkout">RESET</button><button class="end-button" id="endWorkout" disabled>END SESSION</button></div>
+<section class="card plan-control" aria-label="Workout plan">
+<div class="actions"><label>Workout plan <select id="workoutPlan"></select></label><button id="openPlans" type="button">Edit plans</button><button id="openPublicPlans" type="button">Public workout library</button><button id="openRestSettings" type="button">Rest settings</button></div>
+<p class="plan-context" id="planContext" hidden></p>
+</section>
+<dialog id="plansDialog" aria-labelledby="plansHeading">
+<form id="planForm"><div class="bar"><h2 id="plansHeading">Workout plans</h2><button id="newPlan" type="button">New plan</button></div>
+<div class="profile-fields"><label>Saved plan<select id="planToEdit"></select></label><label>Plan name<input id="planName" maxlength="60" required></label></div>
+<div id="planRows"></div>
+<div id="planPublishActions" hidden><p>Publish the saved plan as a public template. Anyone can browse or copy its name, exercises, and set counts.</p>
+<div class="actions"><button id="publishPlan" type="button">Publish saved plan</button><button id="unpublishPlan" type="button">Unpublish plan</button></div></div>
+<div class="actions"><button id="addPlanRow" type="button">Add set</button><button id="closePlans" type="button">Close</button><button class="primary">Save plan</button></div>
+<p id="planMessage" role="status"></p></form></dialog>
+<dialog id="publicPlansDialog" aria-labelledby="publicPlansTitle">
+<div class="bar"><h2 id="publicPlansTitle">Public workout library</h2><button type="button" id="closePublicPlans">Close</button></div>
+<p>Browse published training templates. Copy one to your workout plans to use or edit it.</p>
+<p id="publicPlanStatus" role="status"></p>
+<div id="publicPlanList"></div>
+<div class="actions"><button type="button" id="morePublicPlans" hidden>Load more plans</button></div>
+</dialog>
+<dialog id="restDialog" aria-labelledby="restHeading">
+<form id="restForm" class="rest-options"><h2 id="restHeading">Rest settings</h2>
+<label>Ideal rest (seconds) <input id="restSeconds" type="number" min="10" max="1800" step="1" required></label>
+<label><input id="restOverlayEnabled" type="checkbox"> Full-screen countdown in the last 10 seconds</label>
+<label><input id="autoStartSet" type="checkbox"> Start the next set automatically when rest ends</label>
+<div class="actions"><button id="closeRestSettings" type="button">Cancel</button><button class="primary">Save rest settings</button></div>
+<p id="restSettingsMessage" role="status"></p></form></dialog>
+<div id="restOverlay" class="rest-overlay" role="region" aria-label="Rest countdown" hidden>
+<h2>Rest ends in</h2><strong id="restOverlayTime">10</strong>
+<div class="actions"><button id="hideRestOverlay" type="button">Hide countdown</button><button id="overlayStartSet" type="button">Start set now</button></div>
+</div>
+<section class="summary-strip" aria-label="Session totals">
+<article class="card"><span class="label">Set time</span><strong id="setTotal">00:00</strong></article>
+<article class="card"><span class="label">Rest time</span><strong id="restTotal">00:00</strong></article>
+<article class="card"><span class="label">Estimated calories</span><strong id="calories">—</strong></article>
+<article class="card"><span class="label">Estimated energy</span><strong id="workoutEnergy">—</strong></article>
+</section>
+<small id="energyHint" class="support-note"></small>
+<div id="zoneKey" class="zone-key" aria-label="Heart-rate zone boundaries"></div>
+<section class="card report-tools" id="exportPanel" aria-labelledby="exportTitle">
+<div class="bar"><h2 id="exportTitle">Session export</h2><button id="manageExercises">Exercise library</button></div>
+<p id="exportIntro" class="export-intro">End a session to name its sets and download the report.</p>
+<div id="setEditors"></div>
+<div class="actions report-actions"><button id="graphExport" disabled>Download graph (PNG)</button><button id="workoutCsv" disabled>Export CSV</button><button id="pdfExport" class="primary" disabled>Download PDF</button><button id="pdfShare" type="button" disabled>Share PDF to WhatsApp</button></div>
+<div class="actions"><button id="saveLoads" type="button" disabled>Save exercise loads online</button></div>
+<small id="loadStatus" role="status"></small>
+<small id="exportStatus" role="status" class="support-note"></small>
+</section>
+<details id="sessionReport" hidden><summary>Session graph</summary><canvas id="workoutGraph" class="chart" style="height:280px" role="img" aria-label="Session heart-rate chart with set and rest intervals"></canvas></details>
+<dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm">
+<div class="bar"><h2 id="profileTitle">Profile</h2><button type="button" id="newProfile">New profile</button></div>
+<div class="profile-fields">
+<label class="wide">Name<input id="profileName" required maxlength="60" autocomplete="off"></label>
+<label>Age<input id="profileAge" type="number" min="1" max="120" step="1" required></label>
+<label>Height (cm)<input id="profileHeight" type="number" min="40" max="260" step="0.1" required></label>
+<label>Weight (kg)<input id="profileWeight" type="number" min="15" max="400" step="0.1" required></label>
+<label>Energy equation<select id="profileEquation"><option value="">Skip estimate</option><option value="female">Female coefficient</option><option value="male">Male coefficient</option></select></label>
+<label class="wide">Maximum HR (bpm, optional)<input id="profileMaxHr" type="number" min="80" max="250" step="1" placeholder="Estimate from adult age if left blank"></label>
+</div>
+<small id="profileStorageHint">Profiles stay on this device. The optional calorie estimate is approximate for lifting and recovery.</small>
+<p id="profileMessage" role="status"></p><div class="actions report-actions"><button type="button" id="cancelProfile">Cancel</button><button class="primary">Save profile</button></div>
+</form></dialog>
+<dialog id="cloudDialog" aria-labelledby="cloudHeading">
+<form id="cloudForm"><h2 id="cloudHeading">Online profiles</h2>
+<div class="profile-fields" id="cloudSignInFields">
+<label>Email<input id="cloudEmail" type="email" autocomplete="username" required></label>
+<label>Password<input id="cloudPassword" type="password" autocomplete="current-password" required></label>
+</div>
+<p id="cloudHelp">Sign in with an account created for your Supabase project.</p>
+<p id="cloudMessage" role="status"></p>
+<div class="actions"><button id="closeCloud" type="button">Close</button><button id="cloudSignIn" class="primary">Sign in</button>
+<button id="cloudImport" type="button" hidden>Save this device’s profiles and plans online</button><button id="cloudSignOut" type="button" hidden>Sign out</button></div></form>
+</dialog>
+<dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><form id="exerciseForm">
+<h2 id="exerciseTitle">Exercise library</h2>
+<ul id="exerciseList" class="exercise-list"></ul>
+<div class="profile-fields"><label>Exercise name<input id="exerciseName" required maxlength="60" placeholder="e.g. Bench press"></label><label>Type<select id="exerciseKind"><option value="strength">Weightlifting</option><option value="cardio">Cardio</option><option value="other">Other</option></select></label></div>
+<p id="exerciseMessage" role="status"></p>
+<div class="actions report-actions"><button type="button" id="closeExercises">Close</button><button type="button" id="cancelExerciseEdit" hidden>Cancel edit</button><button class="primary" id="saveExercise">Add exercise</button></div>
+</form></dialog>
+<details class="sensor-details" id="sensorDetails"><summary>Sensor details</summary>
+<section class="grid" aria-label="Bluetooth charts">
+<div><article class="card"><div class="bar"><h2>Heart rate</h2><span class="chart-note">Last 60 seconds</span></div><canvas id="hrChart" class="chart" role="img" aria-label="Heart rate chart"></canvas></article>
+<article class="card" style="margin-top:12px"><div class="bar"><h2>Beat intervals</h2><span class="chart-note">Recent RR readings</span></div><canvas id="rrChart" class="chart" role="img" aria-label="RR interval chart"></canvas></article></div></section>
+<section class="metrics" aria-label="Additional measurements">
+<article class="card"><div class="label">Latest RR interval</div><div id="rr" class="value">—</div></article>
+<article class="card"><div class="label">Battery</div><div id="battery" class="value">—</div></article>
+<article class="card"><div class="label">Sensor contact</div><div id="contact" class="value">—</div></article>
+<article class="card"><div class="label">Energy reported by strap</div><div id="energy" class="value">—</div></article>
+<article class="card"><div class="label">Sensor location</div><div id="location" class="value">—</div></article>
+</section>
+<details><summary>Device information and services</summary><dl id="info"><dt>Device</dt><dd>Connect the strap</dd></dl><p id="services"></p></details>
+<details><summary>Running dynamics and recorded activities</summary><p>This dashboard uses the strap’s open BLE connection. Garmin’s running dynamics, pace, distance, and stored workouts need other supported connection or sync paths. Optional standard fields appear when the strap sends them. <a href="https://www8.garmin.com/manuals/webhelp/GUID-B0181685-1501-4D08-AA9E-759D07CF5FB6/EN-US/HRM_600_OM_EN-US.pdf" target="_blank" rel="noreferrer">Garmin owner’s manual</a></p></details>
+<div class="actions report-actions"><button id="export" disabled>Export sensor CSV</button></div>
+</details>
+<footer>Workout measurements stay in this tab. Export a finished session to keep it.
+<div class="actions brand-options"><label class="file-label">Upload logo<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><button id="removeLogo" type="button" hidden>Remove logo</button><small id="brandMessage" role="status"></small></div></footer></main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const text = (id, value) => {
+  const node=el(id), next=String(value);
+  if (node.textContent!==next) node.textContent=next;
+};
+const nameFor = {'180d':'Heart rate','180f':'Battery','180a':'Device information'};
+const standardSensorServices = [0x180d,0x180f,0x180a];
+const garminService = '6a4e2800-667b-11e3-949a-0800200c9a66';
+const mobileBluetooth = /Bluefy|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const sensorId = id => mobileBluetooth
+  ? `0000${id.toString(16).padStart(4,'0')}-0000-1000-8000-00805f9b34fb`
+  : id;
+function buildChooserOptions(showAll) {
+  if (mobileBluetooth) {
+    const battery = sensorId(0x180f), heartRate = sensorId(0x180d);
+    return showAll
+      ? {acceptAllDevices:true,optionalServices:[heartRate,battery]}
+      : {filters:[{services:[heartRate]}],optionalServices:[battery]};
+  }
+  return showAll
+    ? {acceptAllDevices:true,optionalServices:standardSensorServices}
+    : {filters:[{namePrefix:'HRM600'},{services:[0x180d]}],optionalServices:[...standardSensorServices,garminService]};
+}
+let device, measurement, batteryLevel, samples = [], beats = [], battery = null;
+let busy = false, exportUrl, lastBeatAt = null, liveBpm = null;
+const phaseNames = {set:'SET', rest:'REST', unmarked:'Unmarked'};
+const zoneColors = ['#555555','#1759a6','#13713d','#a74d06','#ad2268','#ba1c2c'];
+const zoneLabels = ['Below Z1','Z1','Z2','Z3','Z4','Z5'];
+const zoneMinimums = [0,.5,.6,.7,.8,.9];
+const profileKey = 'hrm600.workout.profiles.v1';
+let profiles = [], selectedProfileId = '', editingId = '';
+try {
+  const saved = JSON.parse(localStorage.getItem(profileKey) || '{}');
+  if (Array.isArray(saved.profiles)) {
+    profiles = saved.profiles;
+    selectedProfileId = saved.selected || '';
+  }
+} catch {}
+const activeProfile = () => profiles.find(p => p.id === selectedProfileId) || null;
+function newWorkout(started = null, profile = null) {
+  return {started, startedAt:started===null?null:Date.now(), ended:null, endedAt:null, phase:null, phaseStart:0, intervals:[], profile, points:[], setDetails:{},
+    plan:null, setNumber:0, overlayDismissed:false, loadSessionId:null,
+    min:Infinity, max:-Infinity, sum:0, energyKj:0, coverageMs:0};
+}
+let workout = newWorkout();
+function sessionActive() { return workout.started !== null && workout.ended === null; }
+function elapsed(now) { return workout.started === null ? 0 : Math.max(0,(workout.ended ?? now)-workout.started); }
+function accumulateIntervals(now) {
+  const length = elapsed(now);
+  const intervals = workout.intervals.slice();
+  if (sessionActive() && length > workout.phaseStart) {
+    intervals.push({phase:workout.phase || 'unmarked',start:workout.phaseStart,end:length});
+  }
+  return intervals;
+}
+function totals(intervals) {
+  const result={set:0,rest:0};
+  for (const i of intervals) if (i.phase !== 'unmarked') result[i.phase]+=i.end-i.start;
+  return result;
+}
+function formatTime(ms) {
+  const seconds=Math.floor(Math.max(0,ms)/1000);
+  const hh=Math.floor(seconds/3600), mm=Math.floor(seconds/60)%60, ss=seconds%60;
+  return (hh?String(hh).padStart(2,'0')+':':'')+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+}
+function changePhase(phase, now=performance.now()) {
+  if (!sessionActive()) {
+    if (phase !== 'set') return;
+    const profile=activeProfile();
+    workout=newWorkout(now,profile ? {...profile} : null);
+    const plan=plans.find(item=>item.id===selectedPlanId);
+    if (plan) workout.plan={name:plan.name, sets:plan.rows.flatMap(row=>Array.from({length:row.repeat},()=>[...row.exerciseIds]))};
+    el('sessionReport').open=false;
+    renderSetEditors();
+  } else {
+    if (workout.phase === phase) return;
+    workout.intervals=accumulateIntervals(now);
+  }
+  workout.phase=phase;
+  workout.phaseStart=elapsed(now);
+  workout.overlayDismissed=false;
+  if (phase==='set') {
+    const exerciseIds=workout.plan?.sets[workout.setNumber];
+    workout.setNumber++;
+    if (exerciseIds?.length) workout.setDetails[workout.phaseStart]=exerciseIds.map(exerciseId=>({exerciseId}));
+  }
+  renderWorkout(now);
+}
+function resetWorkout(now=performance.now()) {
+  const plan=sessionActive()?workout.plan:null;
+  workout=sessionActive() ? newWorkout(now,workout.profile) : newWorkout();
+  workout.plan=plan;
+  el('sessionReport').open=false;
+  renderSetEditors();
+  renderWorkout(now);
+}
+function endWorkout(now=performance.now()) {
+  if (!sessionActive()) return;
+  workout.intervals=accumulateIntervals(now);
+  workout.ended=now;
+  workout.endedAt=Date.now();
+  text('loadStatus',cloudSession?'Enter your actual loads above, then save them to FitLab.':'Sign in to Online profiles to save exercise loads.');
+  renderSetEditors();
+  renderWorkout(now);
+  el('sessionReport').open=true;
+  requestAnimationFrame(drawWorkoutReport);
+}
+function energyRate(profile,bpm) {
+  if (!profile?.equation) return null;
+  const {age, weight, equation}=profile;
+  if (equation === 'male') return Math.max(0,-55.0969 + .6309*bpm + .1988*weight + .2017*age);
+  if (equation === 'female') return Math.max(0,-20.4022 + .4472*bpm - .1263*weight + .074*age);
+  return null;
+}
+function maxHeartRate(profile) {
+  if (profile?.maxHr>0) return profile.maxHr;
+  return profile?.age>=18 ? 208-.7*profile.age : null;
+}
+function heartZone(bpm,maxHr) {
+  if (maxHr===null || bpm===null || bpm<=0) return null;
+  for (let i=5;i>0;i--) if (bpm>=zoneMinimums[i]*maxHr) return i;
+  return 0;
+}
+function deviceZone(profile,bpm) {
+  const maxHr=maxHeartRate(profile), zone=heartZone(bpm,maxHr);
+  const color=zone===null?'':zoneColors[zone];
+  el('bpm').style.color=color;
+  el('liveZone').style.color=color;
+  text('liveZone',zone===null?'':zone===5 && bpm>maxHr?'Z5 · above max HR':zoneLabels[zone]);
+  const legendKey=String(maxHr)+':'+Boolean(profile?.maxHr);
+  if (el('zoneKey').dataset.maxHr===legendKey) return;
+  el('zoneKey').dataset.maxHr=legendKey;
+  el('zoneKey').replaceChildren();
+  if (maxHr===null) {
+    const hint=document.createElement('span');
+    hint.textContent='Select an adult profile or enter a maximum HR to show zones.';
+    el('zoneKey').append(hint);
+    return;
+  }
+  for (let n=1;n<=5;n++) {
+    const chip=document.createElement('span');
+    const min=Math.ceil(zoneMinimums[n]*maxHr);
+    chip.textContent=n===5?`Z5 ${min}+`:`Z${n} ${min}–${Math.ceil(zoneMinimums[n+1]*maxHr)-1}`;
+    chip.style.color=zoneColors[n];
+    el('zoneKey').append(chip);
+  }
+  const note=document.createElement('span');
+  note.textContent=`bpm · ${profile?.maxHr?'Entered':'Estimated'} max ${Math.round(maxHr)}`;
+  el('zoneKey').append(note);
+}
+function recordWorkout(reading, at, now) {
+  if (!sessionActive() || reading.bpm <= 0) return;
+  const point={at, time:elapsed(now), phase:workout.phase || 'unmarked', battery, ...reading};
+  const previous=workout.points.at(-1);
+  if (previous) {
+    const gap=point.time-previous.time;
+    const start=Math.max(previous.time,workout.phaseStart);
+    const covered=point.time-start;
+    const rate=energyRate(workout.profile,(previous.bpm+point.bpm)/2);
+    if (workout.phase && covered>0 && gap<=5000 && rate!==null) {
+      workout.energyKj+=rate*covered/60000;
+      workout.coverageMs+=covered;
+    }
+  }
+  workout.points.push(point);
+  workout.sum+=point.bpm;
+  workout.min=Math.min(workout.min,point.bpm);
+  workout.max=Math.max(workout.max,point.bpm);
+}
+function renderWorkout(now=performance.now()) {
+  const time=elapsed(now), active=sessionActive(), finished=workout.ended!==null;
+  const tagged=totals(accumulateIntervals(now));
+  text('sessionTime',formatTime(time));
+  text('phase',finished?'Session ended':workout.phase?phaseNames[workout.phase]:'Ready');
+  el('phase').className=workout.phase && !finished ? 'phase-'+workout.phase : '';
+  const inRest=active && workout.phase==='rest';
+  const remaining=restSettings.seconds*1000-(time-workout.phaseStart);
+  if (inRest && remaining<=0 && restSettings.autoStart && !document.hidden) {
+    changePhase('set',now);
+    return;
+  }
+  const secondsLeft=Math.max(0,Math.ceil(remaining/1000));
+  text('phaseTime',formatTime(workout.phase?time-workout.phaseStart:0));
+  el('phaseTime').classList.toggle('rest-urgent',inRest && remaining<=10000);
+  text('phaseHint',inRest?(secondsLeft?`Rest target in ${formatTime(secondsLeft*1000)}`:'Rest target reached'):
+    finished?'Press SET for a new session':workout.phase?'Current interval':active?'Choose SET or REST':'Press SET to start');
+  const showOverlay=inRest && remaining>-1000 && remaining<=10000 && restSettings.overlay && !workout.overlayDismissed &&
+    !document.querySelector('dialog[open]');
+  el('restOverlay').hidden=!showOverlay;
+  if (showOverlay) text('restOverlayTime',secondsLeft);
+  el('workoutPlan').disabled=active;
+  el('openPlans').disabled=active;
+  el('openPublicPlans').disabled=active;
+  el('openRestSettings').disabled=active;
+  const plannedNumber=workout.phase==='set'?workout.setNumber:workout.setNumber+1;
+  const plannedExercises=active && workout.plan?.sets[plannedNumber-1];
+  const names=plannedExercises?plannedExercises.map(id=>exercises.find(item=>item.id===id)?.name || 'Unassigned'):null;
+  el('planContext').hidden=!(active && workout.plan);
+  if (active && workout.plan) text('planContext',names?
+    `${workout.plan.name} · ${inRest?'Next: ':''}Set ${plannedNumber} of ${workout.plan.sets.length} · ${names.join(' + ')}`:
+    `${workout.plan.name} · ${inRest?'Next: ':''}Extra set ${plannedNumber} · Assign exercises after ending the session`);
+  text('setTotal',formatTime(tagged.set));
+  text('restTotal',formatTime(tagged.rest));
+  const points=workout.points.length;
+  text('range',points?`${workout.min} / ${Math.round(workout.sum/points)} / ${workout.max} bpm · min / avg / max`:'Session min / avg / max');
+  const estimate=workout.coverageMs>0;
+  text('calories',estimate?`${Math.round(workout.energyKj/4.184)} kcal`:'—');
+  text('workoutEnergy',estimate?`${Math.round(workout.energyKj)} kJ`:'—');
+  const profile=workout.started===null?activeProfile():workout.profile;
+  text('energyHint',profile?.equation ? (estimate?`HR-based estimate · ${formatTime(workout.coverageMs)} of SET/REST measured`:'HR-based estimate starts when heart-rate samples arrive during SET or REST.') : 'Select a profile with an energy equation to estimate calories.');
+  el('startSet').setAttribute('aria-pressed',String(active && workout.phase==='set'));
+  el('startRest').setAttribute('aria-pressed',String(active && workout.phase==='rest'));
+  el('startRest').disabled=!active;
+  el('endWorkout').disabled=!active;
+  el('graphExport').disabled=!finished;
+  el('workoutCsv').disabled=!finished;
+  el('saveLoads').disabled=!finished || !cloudSession || savingLoads;
+  updatePdfButtons(finished);
+  el('sessionReport').hidden=!finished;
+  el('profileSelect').disabled=active;
+  el('editProfile').disabled=active;
+  el('openCloud').disabled=active || savingLoads;
+  const isFresh=lastBeatAt!==null && now-lastBeatAt<=5000;
+  text('bpm',isFresh?liveBpm:'—');
+  deviceZone(profile,isFresh?liveBpm:null);
+}
+function renderProfiles() {
+  const select=el('profileSelect');
+  select.replaceChildren(new Option('No profile',''));
+  for (const profile of profiles) select.add(new Option(profile.name,profile.id));
+  select.value=activeProfile()?.id || '';
+  text('profileStorageHint',cloudSession?
+    'Profiles are saved to your FitLab account. The optional calorie estimate is approximate for lifting and recovery.':
+    'Profiles stay on this device. The optional calorie estimate is approximate for lifting and recovery.');
+}
+function saveProfiles(next, selected) {
+  if (!cloudSession) {
+    try { localStorage.setItem(profileKey,JSON.stringify({profiles:next,selected})); }
+    catch { return false; }
+  }
+  profiles=next;selectedProfileId=selected;
+  renderProfiles();renderWorkout();
+  return true;
+}
+function editProfile(profile) {
+  editingId=profile?.id || '';
+  text('profileTitle',profile?'Edit profile':'New profile');
+  text('profileMessage','');
+  el('profileName').value=profile?.name || '';
+  el('profileAge').value=profile?.age ?? '';
+  el('profileHeight').value=profile?.height ?? '';
+  el('profileWeight').value=profile?.weight ?? '';
+  el('profileEquation').value=profile?.equation || '';
+  el('profileMaxHr').value=profile?.maxHr ?? '';
+}
+el('profileSelect').addEventListener('change',e=>{
+  if (!saveProfiles(profiles,e.target.value)) {
+    renderProfiles();status('Chrome could not save the profile selection.');
+  }
+});
+el('editProfile').addEventListener('click',()=>{
+  editProfile(activeProfile());el('profileDialog').showModal();
+});
+el('newProfile').addEventListener('click',()=>{editProfile(null);el('profileName').focus();});
+el('cancelProfile').addEventListener('click',()=>el('profileDialog').close());
+el('profileForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const name=el('profileName').value.trim();
+  if (!name) {text('profileMessage','Enter a name.');return;}
+  const profile={id:editingId || crypto.randomUUID(),name,age:el('profileAge').valueAsNumber,
+    height:el('profileHeight').valueAsNumber,weight:el('profileWeight').valueAsNumber,equation:el('profileEquation').value,
+    maxHr:el('profileMaxHr').valueAsNumber || null};
+  const next=editingId?profiles.map(p=>p.id===editingId?profile:p):[...profiles,profile];
+  if (cloudSession) {
+    const submit=event.submitter || el('profileForm').querySelector('button.primary');
+    if(submit.disabled)return;
+    submit.disabled=el('cancelProfile').disabled=el('newProfile').disabled=true;
+    text('profileMessage','Saving profile online…');
+    try {await upsertCloudProfiles([profile]);}
+    catch(error){text('profileMessage',error.message || 'Could not save the profile online.');return;}
+    finally {submit.disabled=el('cancelProfile').disabled=el('newProfile').disabled=false;}
+  }
+  if (!saveProfiles(next,profile.id)) {text('profileMessage','This browser could not save the profile.');return;}
+  el('profileDialog').close();
+});
+const cloudUrl='https://gcfbtrewueuqonikswwa.supabase.co';
+const cloudPublishableKey='sb_publishable_WJ3zddzeA2shhOebqJk7yw_mhfXWYWZ';
+const cloudTable='/rest/v1/workout_monitor_profiles';
+const plansTable='/rest/v1/workout_monitor_plans';
+const publicPlansTable='/rest/v1/workout_monitor_public_templates';
+const loadsTable='/rest/v1/workout_monitor_load_sessions';
+let cloudSession=null, deviceProfiles=null, cloudBusy=false;
+let devicePlans=null, loadHistory=new Map(), savingLoads=false;
+async function cloudRequest(path,{method='GET',body,token,prefer}={}) {
+  const headers={apikey:cloudPublishableKey};
+  if (body!==undefined) headers['Content-Type']='application/json';
+  if (token) headers.Authorization=`Bearer ${token}`;
+  if (prefer) headers.Prefer=prefer;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  let response,result;
+  try {
+    response=await fetch(cloudUrl+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),
+      cache:'no-store',redirect:'error',credentials:'omit',signal:controller.signal});
+    result=await response.json().catch(()=>null);
+  } catch {
+    throw Error('FitLab could not be reached. Check your connection and try again.');
+  } finally {clearTimeout(timeout);}
+  if(!response.ok) {
+    if(path.startsWith('/auth/'))throw Error(response.status===429?'Too many sign-in attempts. Try again in a minute.':'Sign-in expired or credentials were rejected. Check your FitLab account.');
+    if(response.status===401)throw Error('Your online sign-in expired. Sign out and sign in again.');
+    throw Error('FitLab could not save or load profiles. Try again.');
+  }
+  return result;
+}
+function onlineSession(result) {
+  if(!result?.access_token || !result?.refresh_token)throw Error('FitLab did not return a sign-in session.');
+  return {token:result.access_token,refresh:result.refresh_token,expires:Date.now()+1000*(result.expires_in || 3600)};
+}
+async function onlineToken() {
+  if(Date.now()>=cloudSession.expires-60000)cloudSession=onlineSession(await cloudRequest('/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',body:{refresh_token:cloudSession.refresh}
+  }));
+  return cloudSession.token;
+}
+async function readCloudProfiles(token) {
+  const result=await cloudRequest(cloudTable+'?select=profile_id,profile',{token});
+  if(!Array.isArray(result))throw Error('FitLab returned an invalid profile list.');
+  return result.filter(row=>typeof row.profile?.name==='string')
+    .map(row=>({...row.profile,id:row.profile_id})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+async function upsertCloudProfiles(items,importing=false) {
+  if(!items.length)return;
+  const body=items.map(({id,name,age,height,weight,equation,maxHr})=>({profile_id:id,profile:{name,age,height,weight,equation,maxHr}}));
+  await cloudRequest(cloudTable+'?on_conflict=owner_id,profile_id',{
+    method:'POST',token:await onlineToken(),body,
+    prefer:importing?'resolution=ignore-duplicates,missing=default':'resolution=merge-duplicates,missing=default'
+  });
+}
+async function readCloudPlans(token) {
+  const result=await cloudRequest(plansTable+'?select=plan_id,plan',{token});
+  if(!Array.isArray(result))throw Error('FitLab returned an invalid workout plan list.');
+  return result.filter(row=>typeof row.plan?.name==='string' && Array.isArray(row.plan.rows))
+    .map(row=>({...row.plan,id:row.plan_id}));
+}
+function cloudPlanDoc(plan) {
+  return {plan_id:plan.id,plan:{name:plan.name,rows:plan.rows.map(row=>({repeat:row.repeat,
+    exerciseNames:row.exerciseIds.map(id=>exercises.find(e=>e.id===id)?.name),
+    exerciseKinds:row.exerciseIds.map(id=>exercises.find(e=>e.id===id)?.kind)}))}};
+}
+function hydratePlanDocs(docs) {
+  const ids=new Map(exercises.map(e=>[exerciseNameKey(e.name),e.id]));
+  const additional=[];
+  const byName=(name,kind)=>{
+    if(typeof name!=='string' || !name.trim())return '';
+    const key=exerciseNameKey(name);
+    if(!ids.has(key)) {
+      const id='synced-'+key;
+      ids.set(key,id);
+      additional.push({id,name,kind:Object.hasOwn(kinds,kind)?kind:'strength'});
+    }
+    return ids.get(key);
+  };
+  const next=docs.map(plan=>({id:plan.id,name:plan.name,
+    rows:plan.rows.filter(row=>Number.isInteger(row.repeat) && row.repeat>=1 && row.repeat<=30 && Array.isArray(row.exerciseNames))
+      .map(row=>({repeat:row.repeat,exerciseIds:row.exerciseNames.slice(0,3).map((name,i)=>byName(name,row.exerciseKinds?.[i])).filter(Boolean)}))
+      .filter(row=>row.exerciseIds.length)})).filter(plan=>plan.rows.length);
+  if(additional.length){
+    exercises=[...exercises,...additional].sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  return next.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function applyCloudPlans(docs) {
+  const next=hydratePlanDocs(docs);
+  persistPlans(next,next.some(p=>p.id===selectedPlanId)?selectedPlanId:'');
+}
+async function upsertCloudPlans(items,importing=false) {
+  if(!items.length)return;
+  await cloudRequest(plansTable+'?on_conflict=owner_id,plan_id',{
+    method:'POST',token:await onlineToken(),body:items.map(cloudPlanDoc),
+    prefer:importing?'resolution=ignore-duplicates,missing=default':'resolution=merge-duplicates,missing=default'
+  });
+}
+async function readCloudLoadHistory(token) {
+  const result=await cloudRequest('/rest/v1/rpc/workout_monitor_load_history',{method:'POST',token,body:{}});
+  if(!Array.isArray(result))throw Error('FitLab returned invalid exercise history.');
+  return new Map(result.map(row=>[row.exercise_key,row]));
+}
+function loadHistoryText(name) {
+  const data=loadHistory.get(exerciseNameKey(name));
+  if(!data)return '';
+  return `Highest: ${data.highest} kg · Last ${data.recent.length}: ${data.recent.map(item=>item.kg+' kg').join(', ')}`;
+}
+function renderCloud() {
+  const signedIn=Boolean(cloudSession);
+  el('cloudSignInFields').hidden=signedIn;
+  el('cloudEmail').disabled=el('cloudPassword').disabled=signedIn || cloudBusy;
+  el('cloudSignIn').hidden=signedIn;
+  el('cloudSignOut').hidden=!signedIn;
+  el('cloudImport').hidden=!signedIn || (!deviceProfiles?.profiles.length && !devicePlans?.plans.length);
+  for(const id of ['cloudSignIn','cloudSignOut','cloudImport','closeCloud'])el(id).disabled=cloudBusy;
+  text('cloudHelp',signedIn?'You’re using online profiles. Sign out to switch back to profiles stored on this device.':
+    'Sign in with your FitLab app account. Profiles stay local until you choose to import them.');
+  text('openCloud',signedIn?'Online profiles · signed in':'Online profiles');
+}
+el('openCloud').addEventListener('click',()=>{
+  text('cloudMessage','');renderCloud();el('cloudDialog').showModal();
+});
+el('closeCloud').addEventListener('click',()=>el('cloudDialog').close());
+el('cloudDialog').addEventListener('cancel',event=>{if(cloudBusy)event.preventDefault();});
+el('profileDialog').addEventListener('cancel',event=>{if(el('cancelProfile').disabled)event.preventDefault();});
+el('cloudForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(cloudBusy || cloudSession || sessionActive())return;
+  const email=el('cloudEmail').value.trim(), password=el('cloudPassword').value;
+  cloudBusy=true;renderCloud();text('cloudMessage','Signing in…');
+  try {
+    const login=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    const nextSession=onlineSession(login);
+    const [nextProfiles,nextPlans,nextHistory]=await Promise.all([
+      readCloudProfiles(nextSession.token),readCloudPlans(nextSession.token),readCloudLoadHistory(nextSession.token)
+    ]);
+    deviceProfiles={profiles,selected:selectedProfileId};
+    devicePlans={plans,selected:selectedPlanId,exercises};
+    cloudSession=nextSession;
+    loadHistory=nextHistory;applyCloudPlans(nextPlans);
+    saveProfiles(nextProfiles,nextProfiles[0]?.id || '');
+    renderSetEditors();
+    text('cloudMessage',`Signed in. ${nextProfiles.length} online profiles and ${nextPlans.length} plans loaded.`);
+  } catch(error){text('cloudMessage',error.message || 'Could not sign in to FitLab.');}
+  finally {el('cloudPassword').value='';cloudBusy=false;renderCloud();}
+});
+el('cloudImport').addEventListener('click',async()=>{
+  if(cloudBusy || !cloudSession || sessionActive())return;
+  cloudBusy=true;renderCloud();text('cloudMessage','Copying profiles and plans to FitLab…');
+  try {
+    await upsertCloudProfiles(deviceProfiles.profiles,true);
+    await upsertCloudPlans(devicePlans.plans,true);
+    const token=await onlineToken();
+    const [next,nextPlans]=await Promise.all([readCloudProfiles(token),readCloudPlans(token)]);
+    applyCloudPlans(nextPlans);
+    saveProfiles(next,next.some(p=>p.id===selectedProfileId)?selectedProfileId:next[0]?.id || '');
+    text('cloudMessage','Profiles and plans copied. Existing online entries were kept.');
+  } catch(error){text('cloudMessage',error.message || 'Could not import profiles.');}
+  finally {cloudBusy=false;renderCloud();}
+});
+el('cloudSignOut').addEventListener('click',()=>{
+  if(cloudBusy || !cloudSession || sessionActive())return;
+  const token=cloudSession.token;
+  cloudSession=null;
+  profiles=deviceProfiles.profiles;selectedProfileId=deviceProfiles.selected;deviceProfiles=null;
+  plans=devicePlans.plans;selectedPlanId=devicePlans.selected;exercises=devicePlans.exercises;devicePlans=null;
+  loadHistory.clear();renderPlanSelectors();renderSetEditors();
+  renderProfiles();renderWorkout();renderCloud();
+  void cloudRequest('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
+  text('cloudMessage','Signed out. Profiles on this device are active.');
+});
+el('startSet').addEventListener('click',()=>changePhase('set'));
+el('startRest').addEventListener('click',()=>changePhase('rest'));
+el('resetWorkout').addEventListener('click',()=>resetWorkout());
+el('endWorkout').addEventListener('click',()=>endWorkout());
+
+const exerciseKey='hrm600.workout.exercises.v1';
+const planImportKey='hrm600.workout.import.five-day-plan.v1';
+const planExercises=[
+  'Flat barbell bench press','Pull-up','Incline dumbbell press','Lat pulldown',
+  'Triceps dip','Chest-supported row','Seated cable row','Pec deck',
+  'Barbell hip thrust','Hip abduction machine','Trap bar deadlift','Sled pull',
+  'Lying leg curl','Reverse crunch','Back extension','Hollow hold','V-up',
+  'Barbell overhead press','Chin-up','Arnold press','Dumbbell lateral raise',
+  'Barbell upright row','Cable face pull','Barbell curl','Overhead cable triceps extension',
+  'Incline dumbbell curl','Triceps pushdown',
+  'Back squat','Reverse lunge','Sled push','Walking lunge','Bulgarian split squat',
+  'Hanging leg raise','Leg extension','Seated leg curl','Hanging knee raise','Ab wheel rollout',
+  'Incline barbell bench press','Single-arm dumbbell row','Flat dumbbell press','Incline push-up',
+  'Battle ropes','Plank','Cable woodchopper'
+];
+const logoKey='hrm600.workout.logo.v1';
+const defaultLogo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAq4AAAEYCAYAAACdhHTzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABZMSURBVHhe7d09shvXEUBhZc68CmXahDNl2oTXpI04U+YVOFOmzJtwZqOLGhMEAUwD6Dtzf75TdcqBKBcfcNF93vA+6gcAmJi/XPzx4k87xq+JXwvgHLKfVa5tnBEAGIZXl9vPF3+7+PuO8Wvi1977/7hW4AL1xGfqbxczn1Wu678u/noRALrjUaBmQ3Tzj4v/ufjfHePXxK+99/9x7aPAFbTAe2zR+s+Lmc8q1zTORpyROCsAcDq3ofooULMh2spHgXsdtCIWyCFamfE6Ws1WAKewF6pnB+qrXgetiAX2Ea3MKFoBnMZ1rI4eqs8UscBzRCszilYAh/MoVmcK1WeKWOBbRCszilYAh7IF64qx+sh7EStgsRKilRlFK4BD2GL1+unq6rH6yC1iBSxWQbQyo2gF0JwtWD1dfV0BixUQrcwoWgE05TZYxer7CljMimhlRtEKoBmCtZ0CFjMhWplRtAJogmA9TgGL0RGtzChaATRhW0KC9VivA9ZgxyiIVmYUrQDKiWGyPWW1hM5zG/CevqJ3RCszilYA5WwLyFPWPozX39NX9IxoZUbRCqCUGCSesvbrNvQ9fUVPiFZmFK0AStmWj6esfRvvi6ev6AXRyoyiFUApls94WgQ4G3ODGc0qAKVYPuNqIeAszA1mNKMAlGL5jO+2GNx7xVGYG8woWgGUYvnMY7x/7r3iCMwNZhStAEqxfObUskBLzA1mNIcAlGL5zK2lgRaYG8xo/gAoxfJZQ8sDlZgbzGjuACjF8lnLeI/jzmv8wBbwLuYGM4pWAKVYPmsaP7AVf9uARYJ3MDeYUbQCKMXyWVcLBe9ibjCjGQOgFMuHFgtexdxgRrMFQCmWDzctGGQxN5jRTAFQiuXDW+Mc+GEtPMPcYEbRCqAUy4eP9MNaeIS5wYyiFUAplg+faengHuYGM5ofAEqxfJgxzoYrA9gwN5hRtAIoxfLhK7oygMDcYEbRCqAUy4evGufEU9e1MTeYUbQCKMXy4bt66rou5gYzilYApVg+/ERLaU3MDWY0HwCUYvmwwjg7rgysg7nBjKIVQCmWDyt1ZWANzA1mFK0ASrF8WG2cI09d58bcYEbRCqAUy4et/P3iTxcxH+YGM4pWAKVYPmyp6wJzYm4wo2gFUIrlw9bGuXJdYC7MDWYUrQBKsXx4lJ66zoO5wYyiFUAplg+PNM6Yp67jY24wo2gFUIrlwzP0Q1pjY24wo2gFUIrlw7N0XWBczA1mFK0ASrF8eKZx5lwXGA9zgxlFK4BSLB/2oOsCY2FuMKNoBVCK5cNedF1gHMwNZhStAEqxfNiTcQZdF+gfc4MZRSuAUiwf9qjrAn1jbjCjaAVQiuXDXhWu/WJuMKNoBVCK5cOeFa59Ym4wo2gFUIrlw971A1r9YW4wo2gFUIrlwxGMs+kHtPrB3GBG0QqgFMuHI+m6QB+YG8woWgGUYvlwNIXr+ZgbzChaAZRi+XBEheu5mBvMKFoBlGL5cFSF63mYG8woWgGUYvlwZIXrOZgbzChaAZRi+XB0/ZVYx2NuMKNoBVCK5cMZjLPrr8Q6DnODGUUrgFIsH86k6wLHYG4wo2gFUIrlw9kUru0xN5hRtAIoxfLhjArXtpgbzChaAZRi+XBWhWs7zA1mFK0ASrF8OLPCtQ3mBjOKVgClWD6cXeFaj7nBjKIVQCmWD1dQuNZibjCjaAVQiuXDVRSudZgbzChaAZRi+XAV43z7DxDUYG4wo2gFUIrlw5X0n3ytwdxgRtEKoBTLh6vpmsDnmBvMKFoBlGL5cEWF62eYG8woWgGUYvlwVYXr+5gbzChaAZRi+XBlhet7mBvMKFoBlGL5cHWF6+uYG8woWgGUYvmQwvVVzA1mFK0ASrF8yC8K1zzmBjOKVgClWD7kV4VrDnODGUUrgFIsH/Jbhes+5gYzilYApVg+5PcK1+eYG8woWgGUYvmQ9xWujzE3mFG0AijF8iEfK1zvY24wo2gFUIrlQz5XuH6PucGMohVAKZYPua9w/RZzgxlFK4BSLB8yp3D9irnBjKIVQCmWD5lXuH7B3GBG0QqgFMuHfE3ham4wp2gFUIrlQ77u6uFqbjCjaAVQiuVDvufK4WpuMKNoBVCK5UO+76rham4wo2gFUIrlQ37miuFqbjCjaAVQiuVDfu5q4WpuMKNoBVCK5UPWuFK4mhvMKFoBlGL5kHWuEq7mBjOKVgClWD5krSuEq7nBjKIVQCmWD1nv7OFqbjCjaAVQiuVDtnHmcDU3mFG0AijF8iHbOWu4mhvMKFoBlGL5kG2dNVx/vPjbRXODjxStAEoRrWR7ZwzXmB0/X/zj4r2vmRStAEoRreQxzhSuMTfiSWtEq9nBR4pWAKWIVvI4ZwnXbW7E9YB40mp28J6iFUApopU81lnC1Z1W7ilaAZQiWsnjnSFcY3a408pnilYApYhW8hxHDteYG+60ck/RCqAU0Uqe56jhus0Nd1r5TNEKoBTRSp7rqOHqTiv3FK0AShGt5PmOGK4xO9xp5TNFK4BSRCvZhyOFa8wNd1q5p2gFUIpoJftxlHDd5oY7rXymaAVQimgl+3KUcHWnlXuKVgCliFayP0cI15gd7rTymaIVQCmilezTnsM15oY7rdxTtAIoRbSS/dpruG5zw51WPlO0AihFtJJ922u4utPKPUUrgFJEK9m/PYZrzA53WvlM0QqgFNFKjmFv4Wp2cE/RCqAUi4ccx57C1ezgnqIVQCkWDzmWvYSr2cE9RSuAUiwecjx7CFezg3uKVgClWDzkmJ4drmYH9xStAEqxeJg1zkf8pLi/l7MfzwxXs4N7ilYApVg8zLotoPhrjn656K866sOzwtXs4J6iFUApFg+z3i6gCKUIpnu/lsd6RriaHdxTtAIoxeJh1nsLSLj249HhanZwT9EKoBSLh1kfLSDh2o9HhqvZwT1FK4BSLB5mfbaAhGs/HhWuZgf3FK0ASrF4mHVvAQnXfjwiXM0O7ilaAZRi8TBrZgEJ135sHa5mB/cUrQBKsXiYNbuAhGs/tgxXs4N7ilYApVg8zPrKAhKu/dgqXM0O7ilaAZRi8TDrqwtIuPZji3A1O7inaAVQisXDrO8sIOHaj9XhanZwT9EKoBSLh1nfXUDCtR8rw9Xs4J6iFUApFg+zfrKAhGs/VoWr2cE9RSuAUiweZv10AQnXfqwIV7ODe4pWAKVYPMxasYCEaz9+Gq5mB/cUrQBKsXiYtWoBCdd+/CRczQ7uKVoBlGLxMGvlAhKu/fhuuJod3FO0AijF4mHW6gUkXPvxnXA1O7inaAVQisXDrC0WkHDtx1fD1ezgnqIVQCkWD7O2WkDCtR9fCVezg3uKVgClWDzM2nIBCdd+zIar2cE9RSuAUiweZm29gIRrP2bC1ezgnqIVQCkWD7MesYCEaz/uhavZwT1FK4BSLB5mPWoBCdd+fBauZgf3FK0ASrF4mPXIBSRc+/FRuJod3FO0AijF4mHWoxeQcO3He+FqdnBP0QqgFIuHWc9YQMK1H2/D1ezgnqIVQCkWD7OetYCEaz9eh6vZwT1FK4BSLB5mPXMBCdd+/OPizxf/etHs4DNFK4BSRCuznr2AhGs/bmfh73/+r9nBe4pWAKWIVmbtYQEJ176MM/HvP//33j/n2opWAKWIVmbtZQEJV3IMRSuAUkQrs/a0gIQr2b+iFUApopVZe1tAwpXsW9EKoBTRyqw9LiDhSvaraAVQimhl1l4XkHAl+1S0AihFtDJrzwtIuJL9KVoBlCJambX3BSRcyb4UrQBKEa3MOsICEq5kP4pWAKWIVmYdZQEJV7IPRSuAUkQrs460gIQreb6iFUApopVZR1tAwpU8V9EKoBTRyqwjLiDhSp6naAVQimhl1lEXkHAlz1G0AigjhsiPF3++KFr5zDgbf1z87eKIC0i4kscrWgGUEtH6j4sRJKKVj9yWT3yDE2dmxAUkXMljFa0AytietP5yMaL13tAhN+OMRLSOvHyEK3mcohVAKZ60Mmucj7geEGdmZIQreYyiFUApMUji6ZknrXxmLJ84I6Peab1FuJLtFa0ASolBEgMlBosnrXzktnxGvtN6i3Al2ypaAZQiWplx1uUjXMl2itY+ifciHj7E/HvkLA8nMBmilRlnXj4xoIUrWa9oPZdncRp/ahbXvWL2PTL+efy6e/++qMXhbAc6DqVo5TNnXz4xhGNI3/vaSb6naD2H61h9FqeZH8COfx6/7t6/fx21IhbNiQMWwyQOnr89gM9cYfkIV7JW0Xoc16F6G6st9/t11N4+mRWyKGWLVk9Zuecqy0e4knWK1mPYgvX2qeoZD6OuI/Y6ZAUsSoiDFIdKtPKZKy0f4UrWKFrbcxusPf6p6RayAhYfsR12/0Us7rna8hGu5OeK1raMEKy3Clh8RBwY/0Us7rni8hGu5GeK1naMGKy3Cli8xHboPWnlnqsuH+FKvq9obcMMwXqrgMUucSBimMxy6NnOlZePcCXfU7S2YfbdfR2wzg7+z3bwY6gIVj5z9eUjXMnXFa1tWGl3O0P4P6KVWQ0O4Uq+qrnRhhV3t7ME0cq0BsYXhCuZ19yoJ17H7T7rirt7O1PuvS6IaGVWy+crwpXMaW7Us+3t1X8WJb5u914XQ7Qyq+XzLcKV3NfcqMfe/l7nbBEcfmY1FL5HuJLPNTfqsbcf67xNjsPPrIbBfYQr+Vhzox57e1/nblIcfmY1BB4jXMn7mhv12Nt5nb/JcPiZ1Yf/OcKV/F5zox57+3Wdw0lw+JnVh34f4Up+q7nRhvirnuKn5u3t14zXK163eP0wIKKVWS2fHMKV/Kq50YZ4LePvKY2/8une687nxusWr58zORiilVktnzzClfyiudEGu/tznc0BcfCZ1Qf8NYQraW60wu6u0xkdCAefWX2wX0e4cnXNjXa411prvI7uu3aOaGVWy+c9hCtX1txoR7ye7rXW675rx4hWZrV83ke4clXNjbZ42tpG57ZTRCuz+hB/hnDlipobbYnX1NPWdsb5dWWgI0Qrs1o+nyNcuZrmRlvs8GN0ZaATHHhmtXxqEK5cSXOjPa4IHGO8vp66noxoZVbLpw7hylU0N9oTr6srAsfpqeuJiFZmtXxqEa5cQXPjGDxtPdZ4nT11PQHRyqyWTz3ClbNrbhxDvLaeth6vp64HI1qZ1fJpg3DlzJobx+Fp6znG6+2p60GIVma1fNohXDmr5saxmCXnGa97vP5oiGhlVsunLZ6ScEbNjWOJ19g1gfN0XaAxopVZLZ/2WDicTXPjeHwDfK7xursu0AjRyqyWz3H4Iz7OorlxDmbI+bou0ADRyqyWz7FYOpxBc+M8zJDzdV2gGNHKrJbP8Vg6HF1z4zzi9Xbd6HzjM+C6QBGilVktn3NwP40ja26ci/nRj64LFCBamdXyOY94vT0x4YiaG+fjT2z6Ubh+iGhlVsvnfCwfjqa5cT6+6e1L91w/QLQyq+XTB8KVI2lu9IFrAn0Z74N7rm8gWpnV8ukH4cpRNDf6wdzoT9cFXkS0Mqvl0xeenHAEzY2+EK79KVxfQLQyq+XTH/E+uKvGnjU3+kO49qdwTSJamdXy6RdLiL1qbvSJmdGfwjWBaGVWy6dvXBdgj5ob/SJc+1O47iBamdXy6Z94X1wXYE+aG30jXPtTuD5BtDKr5TMOFhF70dzoH/OiP4XrA0Qrs1o+Y+G6AHvQ3BgD4dqfwvUOopVZLZ/xiPfJdQGeqbkxDsK1P4XrDaKVWS2fcbGMeJbmxliYFf0pXK8Qrcxq+YyN6wI8Q3NjPIRrfwrXPxGtzGr5jE+8b64L8EjNjTERrv0pXC+IVma1fObBQuJRmhvjYk705/LhKlqZ1fKZC9cFeITmxtgI1/5cOlxFK7NaPvMR76PrAmypuTE+wrU/lw1X0cqsls+8eOrKVpobcyBc+3PJcBWtzGr5zE28p566slpzYx6Ea38uF66ilVktnzXw1JWVmhtzIVz7c6lwFa3MavmsQ7y/nrqyQnNjPnxj25fxPsT7Ee/L9IhWZrV81sNy4qeaG3PiG9u+jPch3o/pP2OilVktnzWxnPiJ5sbcuC7Qj0tcExCtzGr5rI2nrnxHc2N+zIY+jNd/+msCopVZLR/E++6pK1/R3FgDs6EPp78mEF+YaGVGywcbnqwwq7mxFq4LnO/U1wREK7NaPrjG7GBGc2M9hOv5ThuuFg+zWj64R5wFfyzIR5oba+JPY841Xvcp77eKVma1fPAMS4r3NDfWxTe05zrl/VbRyqyWD/YwT3iruQHXBc5zumsClgyzWj7IEufDExaG5gYCfxJzjvF6T3VNQLQyq+WDV7GoaG5gwzez5zjVNQHRyqyWD97BjFlbcwO3+Gb2WON1nuZpq4XCjHE24ru1OPiWD94hzoynLOspWnEP7XGcU30GHRxmjdj45WJ8t2b54F08ZVlL0YpnxJnwzWx7p7kiIFqZNc7HNH/EgFMxd9ZRtCKDb2bbOs3+tjyY1fJBNebP/JobyBLnw1PXdk7xtNXSYMY4G3Hg3WlFC7Y5FOcrzplZNI+iFa/iqWsb4/Uc/mmraGXGbfHEd2lx4C0ftCDOVZyvOGdm0hxus0O04hXirHjqWu/wT1vjNy5auafFg6Mxm+bQ7MAneOpaa7yOQz9ttRiY0eLBWZhRY2t24FPMgDqH/zw6DMxo8eBszKoxNTtQhRnwucN/Hh0CZrR40Atm1liaHajGDHjf4T+P3nxmtHjQG2bXGJodaEWcJz+s9bpD/zCWwc+MFg96xQzr13g/YkHGD36YHWiFH9Z6zXidhv1hLAOfGeNsiFb0zDbLYhhHKJln57vNjXiqEwvS7EArtEzeofe5N5oZhz7kWIo4nxFIEUoC9lzNDRyNptl36M+lN5gZLR+MSJzVLWDNuGON19rVAJyFtnns0PvcG8uMQx9y4MI26zx9bW+8tluwuhqAM9E43zv0PveGMuPQhxy4Is6v6wNt3eaFYEUvbK2z+mc+vu6h/wRkeyNFK5+5LSHRipmIs+z6QK3DL0VMzeqf+W2XD/sNZfyGRSv33A66JYRZ2Wahp6/vG6/ZFqyesqJ3Vuyf4Xf5im8aX3f4gw4kifO9PYmJ+Pr9oojdN14fwYoRWaWDrj+jopVTG2dDtGI14qxHfP10cYtYAfu918tQsGJUth6a9XO+7fGhP6PbmyRa+cztsItWrEycfU9hvxpfd3z98ToIVszC7ed8hs/49lmNr2foPR6/cdHKPeNsiFbgK9tiu34Ku0rEbgvwOlbjdRCsmI3tcz5ywG6f1+2zOvTnNH7jopV7xtkQrcBjtuU2c8Ruy0+sYkW2z/hIAbt9ZqcI1iB+86KVe8bZEK1Anm3B3UbsiCG7LT6xCnxh+3z3HLDb53aaYA3iCxCt3DPOhmgF3mdbchF7vYfstuy235tYBR6zfbavP9Nnfp6vP79TBWsQX4Ro5Z5xNkQrUMu27B6F7LWtl+D1oguvI3VTrALPuf5M336eW36Gn31+p/vcilbuGWdDtALtuQ3Za59FbYW3oSpSgc+4/Tw/+wxnovY2Tq9d6vP768V/Xbz3QpBhfCBEK3Auz6K2QqEKtOXZZzjzjeltnF671Oe35SDkHFpoAAC0I/ONqV38ww8//A+Zq/lTt9tX4gAAAABJRU5ErkJggg==';
+const kinds={strength:'Weightlifting',cardio:'Cardio',other:'Other'};
+let exercises=[], exerciseEdit='', logoData='';
+const exerciseNameKey=name=>name.normalize('NFKC').toLocaleLowerCase().replace(/[‐‑–—-]/g,' ').trim().replace(/\s+/g,' ');
+try {
+  const savedExercises=JSON.parse(localStorage.getItem(exerciseKey)||'[]');
+  if (Array.isArray(savedExercises)) exercises=savedExercises;
+  logoData=localStorage.getItem(logoKey)||'';
+} catch {}
+function importPlanExercises() {
+  try {
+    if (localStorage.getItem(planImportKey)==='1') return;
+    const names=new Set(exercises.map(x=>exerciseNameKey(x.name)));
+    const merged=exercises.slice();
+    for (const name of planExercises) {
+      const key=exerciseNameKey(name);
+      if (names.has(key)) continue;
+      names.add(key);
+      merged.push({id:'plan-five-day-'+key.replace(/ /g,'-'),name,kind:name==='Battle ropes'?'cardio':'strength'});
+    }
+    merged.sort((a,b)=>a.name.localeCompare(b.name));
+    localStorage.setItem(exerciseKey,JSON.stringify(merged));
+    exercises=merged;
+    localStorage.setItem(planImportKey,'1');
+  } catch {}
+}
+importPlanExercises();
+function refreshLogo() {
+  const image=el('brandLogo');
+  image.src=logoData || defaultLogo;
+  image.hidden=false;el('brandPlaceholder').hidden=true;el('removeLogo').hidden=!logoData;
+}
+el('logoFile').addEventListener('change',async event=>{
+  const file=event.target.files[0];event.target.value='';
+  if (!file) return;
+  if (!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type) || file.size>12*1024*1024) {
+    text('brandMessage','Choose a PNG, JPG, WebP or GIF under 12 MB.');return;
+  }
+  try {
+    const image=await createImageBitmap(file);
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,720/image.width,240/image.height);
+    canvas.width=Math.max(1,Math.round(image.width*scale));
+    canvas.height=Math.max(1,Math.round(image.height*scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    image.close();
+    const data=canvas.toDataURL('image/png');
+    localStorage.setItem(logoKey,data);logoData=data;
+    refreshLogo();text('brandMessage','Logo saved.');
+  } catch {text('brandMessage','Chrome could not save this logo.');}
+});
+el('removeLogo').addEventListener('click',()=>{
+  try {localStorage.removeItem(logoKey);logoData='';refreshLogo();text('brandMessage','Default NovaBody logo restored.');}
+  catch {text('brandMessage','Chrome could not remove the logo.');}
+});
+function editExercise(exercise=null) {
+  exerciseEdit=exercise?.id||'';
+  el('exerciseName').value=exercise?.name||'';
+  el('exerciseKind').value=exercise?.kind||'strength';
+  el('cancelExerciseEdit').hidden=!exerciseEdit;
+  text('saveExercise',exerciseEdit?'Save exercise':'Add exercise');
+  text('exerciseMessage','');
+}
+function renderExerciseList() {
+  const list=el('exerciseList');
+  list.replaceChildren();
+  for (const exercise of exercises) {
+    const item=document.createElement('li'), label=document.createElement('span'), edit=document.createElement('button');
+    const history=loadHistoryText(exercise.name);
+    label.textContent=`${exercise.name} · ${kinds[exercise.kind]}${history?' · '+history:''}`;
+    edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>{editExercise(exercise);el('exerciseName').focus();});
+    item.append(label,edit);list.append(item);
+  }
+  if (!exercises.length) {
+    const empty=document.createElement('li');empty.textContent='No exercises yet.';list.append(empty);
+  }
+}
+el('manageExercises').addEventListener('click',()=>{renderExerciseList();editExercise();el('exerciseDialog').showModal();});
+el('closeExercises').addEventListener('click',()=>el('exerciseDialog').close());
+el('cancelExerciseEdit').addEventListener('click',()=>editExercise());
+el('exerciseForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=el('exerciseName').value.trim(), kind=el('exerciseKind').value;
+  if (!name) {text('exerciseMessage','Enter an exercise name.');return;}
+  if (exercises.some(x=>x.id!==exerciseEdit && exerciseNameKey(x.name)===exerciseNameKey(name))) {
+    text('exerciseMessage','An exercise with that name already exists.');return;
+  }
+  const updated={id:exerciseEdit||crypto.randomUUID(),name,kind};
+  const next=(exerciseEdit?exercises.map(x=>x.id===exerciseEdit?updated:x):[...exercises,updated]).sort((a,b)=>a.name.localeCompare(b.name));
+  try {if(!cloudSession)localStorage.setItem(exerciseKey,JSON.stringify(next));}
+  catch {text('exerciseMessage','Chrome could not save the exercise.');return;}
+  exercises=next;renderExerciseList();renderSetEditors();editExercise();text('exerciseMessage','Exercise saved.');
+});
+const maxExercisesPerSet=3;
+const workoutPlansKey='hrm600.workout.plans.v1';
+const restSettingsKey='hrm600.workout.rest.v1';
+function readSetting(key,fallback) {
+  try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
+}
+const savedPlans=readSetting(workoutPlansKey,{});
+let plans=Array.isArray(savedPlans.plans)?savedPlans.plans:[];
+let selectedPlanId=typeof savedPlans.selected==='string'?savedPlans.selected:'';
+const savedRest=readSetting(restSettingsKey,{});
+let restSettings={seconds:Number.isInteger(savedRest.seconds) && savedRest.seconds>=10 && savedRest.seconds<=1800?savedRest.seconds:60,
+  overlay:savedRest.overlay===true,autoStart:savedRest.autoStart===true};
+let editingPlanId='', draftRows=[];
+function persistPlans(next,selected) {
+  try {if(!cloudSession)localStorage.setItem(workoutPlansKey,JSON.stringify({plans:next,selected}));} catch {return false;}
+  plans=next;selectedPlanId=selected;
+  renderPlanSelectors();
+  return true;
+}
+function renderPlanSelectors() {
+  const select=el('workoutPlan'), editor=el('planToEdit');
+  select.replaceChildren(new Option('Manual workout',''),...plans.map(plan=>new Option(plan.name,plan.id)));
+  editor.replaceChildren(new Option('New plan',''),...plans.map(plan=>new Option(plan.name,plan.id)));
+  select.value=plans.some(plan=>plan.id===selectedPlanId)?selectedPlanId:'';
+  editor.value=plans.some(plan=>plan.id===editingPlanId)?editingPlanId:'';
+}
+function planButton(label,handler) {
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;button.addEventListener('click',handler);
+  return button;
+}
+function renderPlanRows() {
+  const parent=el('planRows');
+  parent.replaceChildren();
+  draftRows.forEach((set,index)=>{
+    const card=document.createElement('section'), title=document.createElement('strong');
+    card.className='plan-row';title.textContent=`Plan step ${index+1}`;card.append(title);
+    set.exerciseIds.forEach((id,position)=>{
+      const label=document.createElement('label'), select=document.createElement('select');
+      label.textContent=`Exercise ${position+1}`;
+      select.required=true;select.add(new Option('Choose an exercise',''));
+      for(const exercise of exercises)select.add(new Option(exercise.name,exercise.id));
+      select.value=id;
+      select.addEventListener('change',()=>{set.exerciseIds[position]=select.value;});
+      label.append(select);
+      if(position>0)label.append(planButton(`Remove exercise ${position+1}`,()=>{set.exerciseIds.splice(position,1);renderPlanRows();}));
+      card.append(label);
+    });
+    const repeatLabel=document.createElement('label'), repeat=document.createElement('input');
+    repeatLabel.textContent='Repeat this set';repeat.type='number';repeat.min='1';repeat.max='30';repeat.required=true;
+    repeat.value=set.repeat;repeat.addEventListener('input',()=>{set.repeat=repeat.value;});
+    repeatLabel.append(repeat);card.append(repeatLabel);
+    const tools=document.createElement('div');tools.className='actions';
+    if(set.exerciseIds.length<maxExercisesPerSet)tools.append(planButton('Add superset exercise',()=>{
+      set.exerciseIds.push('');renderPlanRows();
+    }));
+    const move=offset=>{
+      const destination=index+offset;
+      [draftRows[index],draftRows[destination]]=[draftRows[destination],draftRows[index]];
+      renderPlanRows();
+    };
+    if(index>0)tools.append(planButton('Move up',()=>move(-1)));
+    if(index<draftRows.length-1)tools.append(planButton('Move down',()=>move(1)));
+    if(draftRows.length>1)tools.append(planButton('Remove set',()=>{draftRows.splice(index,1);renderPlanRows();}));
+    card.append(tools);parent.append(card);
+  });
+}
+function editPlan(id='') {
+  const plan=plans.find(item=>item.id===id);
+  editingPlanId=plan?.id || '';
+  draftRows=plan ? plan.rows.map(row=>({repeat:row.repeat,exerciseIds:[...row.exerciseIds]})) : [{repeat:1,exerciseIds:['']}];
+  el('planName').value=plan?.name || '';
+  el('planPublishActions').hidden=!(cloudSession && plan);
+  text('planMessage','');renderPlanSelectors();renderPlanRows();
+}
+el('workoutPlan').addEventListener('change',event=>{
+  if(!persistPlans(plans,event.target.value)){renderPlanSelectors();status('This browser could not save the plan selection.');}
+});
+el('openPlans').addEventListener('click',()=>{editPlan(selectedPlanId);el('plansDialog').showModal();});
+el('closePlans').addEventListener('click',()=>el('plansDialog').close());
+el('newPlan').addEventListener('click',()=>editPlan());
+el('planToEdit').addEventListener('change',event=>editPlan(event.target.value));
+el('addPlanRow').addEventListener('click',()=>{
+  if(draftRows.length>=60){text('planMessage','A plan can have up to 60 steps.');return;}
+  draftRows.push({repeat:1,exerciseIds:['']});renderPlanRows();
+});
+el('planForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const name=el('planName').value.trim();
+  if(!name){text('planMessage','Enter a plan name.');return;}
+  const id=editingPlanId || crypto.randomUUID();
+  const rows=draftRows.map(row=>({repeat:Number(row.repeat),exerciseIds:[...row.exerciseIds]}));
+  if(rows.some(row=>new Set(row.exerciseIds).size!==row.exerciseIds.length)){
+    text('planMessage','Choose different exercises within each superset.');return;
+  }
+  const plan={id,name,rows};
+  if(cloudSession){
+    const submit=event.submitter || el('planForm').querySelector('button.primary');
+    if(submit.disabled)return;
+    submit.disabled=el('closePlans').disabled=true;
+    text('planMessage','Saving plan online…');
+    try{await upsertCloudPlans([plan]);}
+    catch(error){text('planMessage',error.message);return;}
+    finally{submit.disabled=el('closePlans').disabled=false;}
+  }
+  if(!persistPlans([...plans.filter(item=>item.id!==id),plan].sort((a,b)=>a.name.localeCompare(b.name)),id)){
+    text('planMessage','This browser could not save the plan.');return;
+  }
+  el('plansDialog').close();
+});
+let publicOffset=0, publicBusy=false;
+const publicPageSize=30;
+async function loadPublicTemplates(reset=false) {
+  if(publicBusy)return;
+  publicBusy=true;el('morePublicPlans').disabled=true;
+  if(reset){publicOffset=0;el('publicPlanList').replaceChildren();el('morePublicPlans').hidden=true;}
+  text('publicPlanStatus','Loading public plans…');
+  try{
+    const rows=await cloudRequest(publicPlansTable+'?select=template_id,title,rows,updated_at'+
+      '&order=updated_at.desc,template_id.desc&limit='+publicPageSize+'&offset='+publicOffset);
+    if(!Array.isArray(rows))throw Error('Could not read the public library.');
+    publicOffset+=rows.length;
+    el('morePublicPlans').hidden=rows.length<publicPageSize;
+    text('publicPlanStatus',publicOffset?'':'No plans have been published yet.');
+    for(const template of rows){
+      if(typeof template.title!=='string' || !Array.isArray(template.rows))continue;
+      const card=document.createElement('section'), heading=document.createElement('h3'), steps=document.createElement('ol');
+      card.className='plan-row';heading.textContent=template.title;
+      for(const step of template.rows){
+        const item=document.createElement('li');
+        item.textContent=(step.exerciseNames || []).join(' + ')+' × '+step.repeat;
+        steps.append(item);
+      }
+      const copy=planButton('Copy to my plans',async()=>{
+        if(copy.disabled || sessionActive())return;
+        copy.disabled=true;
+        try{
+          const [plan]=hydratePlanDocs([{id:crypto.randomUUID(),name:template.title,rows:template.rows}]);
+          if(!plan)throw Error('This template has no valid sets.');
+          if(cloudSession)await upsertCloudPlans([plan]);
+          else localStorage.setItem(exerciseKey,JSON.stringify(exercises));
+          if(!persistPlans([...plans,plan].sort((a,b)=>a.name.localeCompare(b.name)),plan.id))throw Error('Could not save the copied plan on this device.');
+          copy.textContent='Copied';text('publicPlanStatus',`${plan.name} added to your plans.`);
+        }catch(error){copy.disabled=false;text('publicPlanStatus',error.message || 'Could not copy the plan.');}
+      });
+      card.append(heading,steps,copy);el('publicPlanList').append(card);
+    }
+  }catch{el('morePublicPlans').hidden=false;text('publicPlanStatus','Could not load the public library. Try again.');}
+  finally{publicBusy=false;el('morePublicPlans').disabled=false;}
+}
+el('openPublicPlans').addEventListener('click',()=>{
+  el('publicPlansDialog').showModal();void loadPublicTemplates(true);
+});
+el('closePublicPlans').addEventListener('click',()=>el('publicPlansDialog').close());
+el('morePublicPlans').addEventListener('click',()=>void loadPublicTemplates());
+async function updatePublishedPlan(publish) {
+  const sourceId=editingPlanId;
+  if(!cloudSession || !sourceId || el('publishPlan').disabled)return;
+  el('publishPlan').disabled=el('unpublishPlan').disabled=true;
+  try {
+    const result=await cloudRequest('/rest/v1/rpc/workout_monitor_'+(publish?'publish':'unpublish')+'_template',{
+      method:'POST',body:{source_id:sourceId},token:await onlineToken()
+    });
+    text('planMessage',publish?'Saved plan published to the public library.':
+      result?'Plan removed from the public library.':'This plan was not published.');
+  }catch(error){text('planMessage',error.message || 'Could not update the public library.');}
+  finally{el('publishPlan').disabled=el('unpublishPlan').disabled=false;}
+}
+el('publishPlan').addEventListener('click',()=>void updatePublishedPlan(true));
+el('unpublishPlan').addEventListener('click',()=>void updatePublishedPlan(false));
+el('openRestSettings').addEventListener('click',()=>{
+  el('restSeconds').value=restSettings.seconds;el('restOverlayEnabled').checked=restSettings.overlay;
+  el('autoStartSet').checked=restSettings.autoStart;text('restSettingsMessage','');el('restDialog').showModal();
+});
+el('closeRestSettings').addEventListener('click',()=>el('restDialog').close());
+el('restForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const next={seconds:el('restSeconds').valueAsNumber,overlay:el('restOverlayEnabled').checked,autoStart:el('autoStartSet').checked};
+  try {localStorage.setItem(restSettingsKey,JSON.stringify(next));}
+  catch {text('restSettingsMessage','This browser could not save the rest settings.');return;}
+  restSettings=next;el('restDialog').close();
+});
+el('hideRestOverlay').addEventListener('click',()=>{workout.overlayDismissed=true;renderWorkout();el('startSet').focus();});
+el('overlayStartSet').addEventListener('click',()=>{changePhase('set');el('startRest').focus();});
+function renderSetEditors() {
+  const container=el('setEditors');
+  container.replaceChildren();
+  text('exportStatus','');
+  const sets=workout.ended===null?[]:workout.intervals.filter(x=>x.phase==='set');
+  text('exportIntro',workout.ended===null?'End a session to name its sets and download the report.':
+    sets.length?'Choose up to three exercises for each timed set. Reps and load are optional.':'No sets were timed in this session.');
+  for (const [index,set] of sets.entries()) {
+    const entries=workout.setDetails[set.start] ||= [{}];
+    const group=document.createElement('section'), heading=document.createElement('div'), caption=document.createElement('strong');
+    const add=document.createElement('button'), editors=document.createElement('div');
+    group.className='set-group';heading.className='bar';caption.className='set-number';
+    caption.textContent=`Set ${index+1} · ${formatTime(set.end-set.start)}`;
+    add.type='button';add.className='add-set-exercise';add.textContent='Add exercise';
+    add.setAttribute('aria-label',`Add exercise to set ${index+1}`);
+    heading.append(caption,add);group.append(heading,editors);container.append(group);
+    function renderEntries() {
+      editors.replaceChildren();
+      add.disabled=entries.length>=maxExercisesPerSet;
+      for (const [position,detail] of entries.entries()) {
+        const row=document.createElement('div');
+        row.className='set-editor';
+        const exerciseLabel=document.createElement('label'), choice=document.createElement('select');
+        exerciseLabel.className='set-exercise';exerciseLabel.textContent=`Exercise ${position+1}`;
+        choice.add(new Option('Unassigned',''));
+        for (const exercise of exercises) choice.add(new Option(exercise.name,exercise.id));
+        choice.value=detail.exerciseId||'';
+        let loadHint;
+        const refreshLoadHint=()=>{
+          if(loadHint)loadHint.textContent=loadHistoryText(exercises.find(item=>item.id===choice.value)?.name || '');
+        };
+        choice.addEventListener('change',()=>{detail.exerciseId=choice.value;refreshLoadHint();});
+        loadHint=document.createElement('small');loadHint.style.color='var(--muted)';refreshLoadHint();
+        exerciseLabel.append(choice);row.append(exerciseLabel);
+        exerciseLabel.append(loadHint);
+        for (const [key,title,max,step] of [['reps','Reps',999,'1'],['load','Load (kg)',2000,'0.1']]) {
+          const label=document.createElement('label'), input=document.createElement('input');
+          label.textContent=title;input.type='number';input.min='0';input.max=String(max);input.step=step;
+          input.value=detail[key]??'';
+          input.addEventListener('input',()=>{detail[key]=input.value!=='' && input.validity.valid?input.valueAsNumber:null;});
+          label.append(input);row.append(label);
+        }
+        if (entries.length>1) {
+          const remove=document.createElement('button');
+          remove.type='button';remove.className='remove-set-exercise';remove.textContent='Remove';
+          remove.setAttribute('aria-label',`Remove exercise ${position+1} from set ${index+1}`);
+          remove.addEventListener('click',()=>{
+            entries.splice(position,1);renderEntries();
+            (editors.querySelectorAll('select')[Math.min(position,entries.length-1)]||add).focus();
+          });
+          row.append(remove);
+        }
+        editors.append(row);
+      }
+    }
+    add.addEventListener('click',()=>{
+      if (entries.length<maxExercisesPerSet) {
+        entries.push({});renderEntries();editors.querySelector('div:last-child select').focus();
+      }
+    });
+    renderEntries();
+  }
+}
+el('plansDialog').addEventListener('cancel',event=>{if(el('closePlans').disabled)event.preventDefault();});
+el('saveLoads').addEventListener('click',async()=>{
+  if(!cloudSession || workout.ended===null || savingLoads)return;
+  const session=workout;
+  const entries=session.intervals.filter(set=>set.phase==='set').flatMap(set=>
+    (session.setDetails[set.start] || []).flatMap(detail=>{
+      const exercise=exercises.find(item=>item.id===detail.exerciseId);
+      return exercise && Number.isFinite(detail.load) && detail.load>=0
+        ? [{key:exerciseNameKey(exercise.name),name:exercise.name,kg:detail.load,reps:detail.reps??null,
+          at:new Date(session.startedAt+set.start).toISOString()}]
+        : [];
+    }));
+  if(!entries.length && !session.loadSessionId){
+    text('loadStatus','Choose an exercise and enter a load for at least one set.');return;
+  }
+  session.loadSessionId ||= crypto.randomUUID();
+  savingLoads=true;renderWorkout();text('loadStatus','Saving loads to FitLab…');
+  try{
+    const token=await onlineToken();
+    await cloudRequest(loadsTable+'?on_conflict=owner_id,session_id',{method:'POST',token,
+      prefer:'resolution=merge-duplicates,missing=default',
+      body:[{session_id:session.loadSessionId,ordering_time:new Date(session.startedAt).toISOString(),entries}]});
+    loadHistory=await readCloudLoadHistory(token);
+    if(session===workout) {
+      renderSetEditors();
+      text('loadStatus',entries.length?`${entries.length} exercise loads saved.`:'Saved. This session has no exercise loads.');
+    }
+  }catch(error){if(session===workout)text('loadStatus',error.message || 'Could not save exercise loads.');}
+  finally{savingLoads=false;renderWorkout();}
+});
+function assignedExercises(session,start,library) {
+  return (session.setDetails[start]||[])
+    .filter(entry=>entry.exerciseId || entry.load!=null || entry.reps!=null)
+    .map(entry=>{
+      const exercise=library.find(item=>item.id===entry.exerciseId);
+      const load=entry.load??null,reps=entry.reps??null,kind=exercise?.kind??null;
+      return {name:exercise?.name??'Unassigned',kind,load,reps,
+        volume:kind!=='cardio' && load!==null && reps!==null ? load*reps : null};
+    });
+}
+function hrStats(points) {
+  let sum=0,peak=null;
+  for (const {bpm} of points) {sum+=bpm;peak=peak===null?bpm:Math.max(peak,bpm);}
+  return {avg:points.length?Math.round(sum/points.length):null,peak};
+}
+function analyzeWorkout(session, library) {
+  const maxHr=maxHeartRate(session.profile);
+  const timeByZone=[0,0,0,0,0,0];
+  let hrCoverage=0;
+  for (let i=1;i<session.points.length;i++) {
+    const before=session.points[i-1], after=session.points[i], gap=after.time-before.time;
+    if (gap<=0 || gap>5000) continue;
+    hrCoverage+=gap;
+    const zone=heartZone((before.bpm+after.bpm)/2,maxHr);
+    if (zone!==null) timeByZone[zone]+=gap;
+  }
+  const setMetrics=[];
+  let cursor=0;
+  for (let i=0;i<session.intervals.length;i++) {
+    const set=session.intervals[i];
+    if (set.phase!=='set') continue;
+    const moves=assignedExercises(session,set.start,library);
+    while (cursor<session.points.length && session.points[cursor].time<set.start) cursor++;
+    const points=[];
+    while (cursor<session.points.length && session.points[cursor].time<set.end) points.push(session.points[cursor++]);
+    const stats=hrStats(points);
+    const next=session.intervals[i+1], rest=next?.phase==='rest'?next:null;
+    const target=rest?rest.start+60000:Infinity;
+    const last=points.at(-1);
+    let recovery=null, nearest=null;
+    if (last && set.end-last.time<=5000 && rest && target<rest.end) {
+      for (let j=cursor;j<session.points.length && session.points[j].time<rest.end && session.points[j].time<=target+5000;j++) {
+        const p=session.points[j];
+        if (p.phase==='rest' && Math.abs(p.time-target)<=5000 && (!nearest || Math.abs(p.time-target)<Math.abs(nearest.time-target))) nearest=p;
+      }
+      if (nearest) recovery=last.bpm-nearest.bpm;
+    }
+    setMetrics.push({number:setMetrics.length+1,moves,
+      time:set.end-set.start,rest:rest?rest.end-rest.start:null,start:set.start,avg:stats.avg,peak:stats.peak,recovery});
+  }
+  const cardioSets=setMetrics.filter(s=>s.moves.some(m=>m.kind==='cardio'));
+  const volumes=setMetrics.flatMap(s=>s.moves.map(m=>m.volume).filter(v=>v!==null));
+  const active=hrStats(session.points.filter(p=>p.phase==='set'));
+  const recoveries=setMetrics.map(x=>x.recovery).filter(x=>x!==null);
+  return {maxHr,timeByZone,hrCoverage,setMetrics,active,overall:hrStats(session.points),
+    longestSet:setMetrics.reduce((m,s)=>Math.max(m,s.time),0),
+    cardioTime:cardioSets.reduce((m,s)=>m+s.time,0),cardioCount:cardioSets.length,
+    liftingCount:setMetrics.filter(s=>s.moves.some(m=>m.kind==='strength' || m.volume!==null)).length,
+    volume:volumes.reduce((a,b)=>a+b,0),hasVolume:volumes.length>0,
+    recovery:recoveries.length?Math.round(recoveries.reduce((a,b)=>a+b,0)/recoveries.length):null};
+}
+
+function paintWorkoutGraph(ctx,w,h,report=false) {
+  const length=Math.max(1,elapsed(workout.ended ?? performance.now()));
+  const left=55, right=w-17, top=report?93:32, bottom=h-38;
+  const x=t=>left+(right-left)*t/length;
+  const low=workout.points.length?Math.max(0,Math.floor((workout.min-5)/10)*10):50;
+  const high=workout.points.length?Math.ceil((workout.max+5)/10)*10:150;
+  const y=bpm=>bottom-(bottom-top)*(bpm-low)/(high-low);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  if (report) {
+    ctx.fillStyle='#111111';ctx.font='bold 26px system-ui';
+    ctx.fillText('Workout session'+(workout.profile?' · '+workout.profile.name:''),20,33,w-40);
+    const time=totals(workout.intervals);
+    ctx.font='14px system-ui';ctx.fillStyle='#404040';
+    const energy=workout.coverageMs?` · Est. ${Math.round(workout.energyKj/4.184)} kcal / ${Math.round(workout.energyKj)} kJ`:'';
+    ctx.fillText(`Total ${formatTime(length)} · SET ${formatTime(time.set)} · REST ${formatTime(time.rest)}${energy}`,20,56,w-40);
+  }
+  ctx.font='13px system-ui';
+  for (const [phase,offset,color] of [['SET',0,'#276248'],['REST',65,'#1759a6']]) {
+    ctx.fillStyle=color;ctx.fillRect(left+offset,top-21,9,9);ctx.fillText(phase,left+offset+14,top-12);
+  }
+  for (const interval of workout.intervals) {
+    if (interval.phase==='unmarked') continue;
+    ctx.fillStyle=interval.phase==='set'?'#e4f1e8':'#e5effc';
+    const start=x(interval.start), width=x(interval.end)-start;
+    ctx.fillRect(start,top,width,bottom-top);
+  }
+  ctx.font='12px system-ui';ctx.textAlign='right';
+  for (let i=0;i<=4;i++) {
+    const bpm=low+(high-low)*i/4, yy=y(bpm);
+    ctx.strokeStyle='#c6c6c6';ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();
+    ctx.fillStyle='#414141';ctx.fillText(Math.round(bpm),left-8,yy+4);
+  }
+  ctx.textAlign='center';
+  const subdivisions=Math.min(5,Math.max(1,Math.floor(length/1000)));
+  for(let i=0;i<=subdivisions;i++) ctx.fillText(formatTime(length*i/subdivisions),x(length*i/subdivisions),bottom+23);
+  ctx.textAlign='start';ctx.fillText('BPM',12,top-9);
+  if (!workout.points.length) {ctx.fillText('No heart rate recorded',left+12,top+22);return;}
+  const maxHr=maxHeartRate(workout.profile);
+  ctx.lineWidth=2;
+  let previous;
+  for (const point of workout.points) {
+    const zoned=zoneColors[heartZone(point.bpm,maxHr)] || '#181818';
+    if (previous && point.time-previous.time<=5000) {
+      ctx.strokeStyle=zoned;ctx.beginPath();
+      ctx.moveTo(x(previous.time),y(previous.bpm));ctx.lineTo(x(point.time),y(point.bpm));ctx.stroke();
+    }
+    ctx.fillStyle=zoned;ctx.fillRect(x(point.time)-1.3,y(point.bpm)-1.3,2.6,2.6);
+    previous=point;
+  }
+}
+function drawWorkoutReport() {
+  const canvas=el('workoutGraph'), w=canvas.clientWidth, h=canvas.clientHeight;
+  if (!w || !h) return;
+  const dpr=window.devicePixelRatio || 1;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  paintWorkoutGraph(ctx,w,h);
+}
+function workoutFilename(extension,session=workout) {
+  return `hrm600-workout-${new Date(session.startedAt??Date.now()).toISOString().replace(/[:.]/g,'-')}.${extension}`;
+}
+function download(blob,extension) {
+  if (exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=exportUrl;
+  a.download=workoutFilename(extension);a.click();
+}
+function formatStamp(ms) {
+  return new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',
+    minute:'2-digit',second:'2-digit',timeZoneName:'short',hourCycle:'h23'}).format(ms);
+}
+const reportPage={width:595,height:842,left:37,right:558};
+function reportText(ctx,value,x,y,{size=11,bold=false,color='#141414',width,align='left'}={}) {
+  ctx.font=`${bold?'700':'400'} ${size}px system-ui`;
+  ctx.fillStyle=color;ctx.textAlign=align;
+  if(width) ctx.fillText(String(value),x,y,width); else ctx.fillText(String(value),x,y);
+}
+function rule(ctx,y,from=37,to=558) {
+  ctx.strokeStyle='#d7dce0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(from,y);ctx.lineTo(to,y);ctx.stroke();
+}
+function fittedText(ctx,value,max) {
+  if(ctx.measureText(value).width<=max)return value;
+  let cut=value;
+  while(cut && ctx.measureText(cut+'…').width>max)cut=cut.slice(0,-1);
+  return cut+'…';
+}
+function metricLine(ctx,label,value,x,y) {
+  reportText(ctx,label,x,y,{size:9,color:'#4d555b'});
+  reportText(ctx,value,x,y+21,{size:17,bold:true,width:157});
+}
+function reportHeader(ctx,logo,session,subsequent=false) {
+  const {left,right}=reportPage;
+  if(logo) {
+    const scale=Math.min(122/logo.naturalWidth,39/logo.naturalHeight);
+    const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
+    ctx.drawImage(logo,right-w,39+(39-h)/2,w,h);
+  }
+  reportText(ctx,subsequent?'Set breakdown':'Workout report',left,57,{size:28,bold:true});
+  reportText(ctx,session.profile?.name||'No profile selected',left,78,{size:12,bold:true,width:373});
+  reportText(ctx,'Started '+formatStamp(session.startedAt),left,96,{size:10,color:'#4d555b'});
+  reportText(ctx,'Ended '+formatStamp(session.endedAt),left,111,{size:10,color:'#4d555b'});
+  rule(ctx,124);
+}
+function reportOverview(ctx,session,data) {
+  const {left,right}=reportPage;
+  const sessionTime=elapsed(session.ended), time=totals(session.intervals);
+  const showBpm=value=>value===null?'—':`${value} bpm`;
+  reportText(ctx,'Session at a glance',left,147,{size:15,bold:true});
+  metricLine(ctx,'SESSION / SET / REST',`${formatTime(sessionTime)} / ${formatTime(time.set)} / ${formatTime(time.rest)}`,left,168);
+  metricLine(ctx,'AVERAGE / PEAK HR',data.overall.avg===null?'No data':`${data.overall.avg} / ${data.overall.peak} bpm`,219,168);
+  metricLine(ctx,'ESTIMATED ENERGY',session.coverageMs?`${Math.round(session.energyKj/4.184)} kcal / ${Math.round(session.energyKj)} kJ`:'—',400,168);
+  reportText(ctx,`HR coverage ${formatTime(data.hrCoverage)} of ${formatTime(sessionTime)}`,left,208,{size:10,color:'#4d555b'});
+  reportText(ctx,`Energy estimate coverage ${formatTime(session.coverageMs)}`,right,208,{size:10,color:'#4d555b',align:'right'});
+  const plot=document.createElement('canvas');plot.width=1042;plot.height=358;
+  const plotCtx=plot.getContext('2d');plotCtx.scale(2,2);
+  paintWorkoutGraph(plotCtx,521,179);
+  ctx.drawImage(plot,left,213,521,179);
+  rule(ctx,402);
+  reportText(ctx,'Heart-rate zones',left,424,{size:15,bold:true});
+  reportText(ctx,data.maxHr===null?'Select a profile to calculate zones.':
+    `${session.profile?.maxHr?'Entered':'Age-estimated'} max HR: ${Math.round(data.maxHr)} bpm · estimated time between nearby samples`,left,443,{size:10,color:'#4d555b'});
+  if(data.maxHr!==null){
+    const keys=[0,1,2,3,4,5];
+    for(const n of keys) {
+      const x=left+n*87;
+      const threshold=n===0?'':` · ${Math.ceil(zoneMinimums[n]*data.maxHr)}+`;
+      reportText(ctx,zoneLabels[n]+threshold,x,463,{size:10,bold:true,color:zoneColors[n]});
+      reportText(ctx,formatTime(data.timeByZone[n]),x,480,{size:13,bold:true});
+    }
+  }
+  rule(ctx,493);
+  reportText(ctx,'Weightlifting',left,515,{size:15,bold:true});
+  reportText(ctx,'Cardio',316,515,{size:15,bold:true});
+  reportText(ctx,`Lifting sets: ${data.liftingCount}  ·  Entered volume: ${data.hasVolume?`${Math.round(data.volume*10)/10} kg`:'—'}`,left,537,{width:258});
+  reportText(ctx,`Mean 60-second HR drop: ${showBpm(data.recovery)}`,left,555,{width:258});
+  reportText(ctx,`Longest SET interval: ${formatTime(data.longestSet)}`,316,537,{width:240});
+  reportText(ctx,`Average HR during SET: ${showBpm(data.active.avg)}`,316,555,{width:240});
+  reportText(ctx,`Work to rest ratio: ${time.set?'1 to '+(time.rest/time.set).toFixed(1):'—'}`,left,573,{width:258});
+  reportText(ctx,`Time in Z3 to Z5: ${data.maxHr===null?'—':formatTime(data.timeByZone.slice(3).reduce((a,b)=>a+b,0))}`,316,573,{width:240});
+  reportText(ctx,`Sets with cardio: ${data.cardioCount ? data.cardioCount+' · '+formatTime(data.cardioTime)+' set time' : '—'}`,316,591,{width:240});
+  reportText(ctx,'Only logged load and reps contribute to volume. HR drop uses the end of SET and the nearest sample to 60s of REST.',left,611,{size:8.8,color:'#4d555b',width:521});
+  reportText(ctx,'Calorie estimates use the Keytel equation. HR gaps over 5 seconds are excluded from coverage and zone time.',left,626,{size:8.8,color:'#4d555b',width:521});
+}
+function reportSetTable(ctx,sets,y,showTitle) {
+  const {left,right}=reportPage;
+  if(showTitle){reportText(ctx,'Set breakdown',left,y,{size:15,bold:true});y+=24;}
+  ctx.fillStyle='#eff1f2';ctx.fillRect(left,y-12,right-left,20);
+  for(const [value,x] of [['#',left+5],['Exercise',left+25],['SET',223],['REST',277],['Avg / peak',329],['60s drop',405],['Load × reps',474]]) {
+    reportText(ctx,value,x,y+1,{size:9,bold:true});
+  }
+  if (!sets.length) reportText(ctx,'No timed sets.',left,y+30,{color:'#4d555b'});
+  for(const set of sets) {
+    const fmt=x=>x===null?'—':formatTime(x);
+    const hr=set.avg===null?'—':`${set.avg} / ${set.peak}`;
+    const drop=set.recovery===null?'—':String(set.recovery);
+    const moves=set.moves.length?set.moves:[{name:'Unassigned',load:null,reps:null}];
+    for (const [index,move] of moves.entries()) {
+      y+=26;
+      ctx.font='400 10px system-ui';
+      const name=(moves.length>1?`${index+1}. `:'')+move.name;
+      const fields=[[fittedText(ctx,name,152),left+25],[`${move.load??'—'} × ${move.reps??'—'}`,474]];
+      if(index===0)fields.push([set.number,left+5],[fmt(set.time),223],[fmt(set.rest),277],[hr,329],[drop,405]);
+      for(const [value,x] of fields) reportText(ctx,value,x,y,{size:10});
+    }
+    rule(ctx,y+9);
+  }
+}
+function jpegPdf(images) {
+  // Each image covers an A4 page. Byte offsets include the binary JPEG streams.
+  const chunks=[], offsets=[0], encoder=new TextEncoder();
+  let length=0;
+  const add=part=>{const bytes=typeof part==='string'?encoder.encode(part):part;chunks.push(bytes);length+=bytes.length;};
+  const object=(number,parts)=>{
+    offsets[number]=length;add(number+' 0 obj\n');for(const part of parts)add(part);add('\nendobj\n');
+  };
+  add('%PDF-1.4\n');add(Uint8Array.from([37,226,227,207,211,10]));
+  object(1,['<< /Type /Catalog /Pages 2 0 R >>']);
+  object(2,[`<< /Type /Pages /Count ${images.length} /Kids [${images.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`]);
+  for(const [i,image] of images.entries()) {
+    const page=3+i*3, stream=page+1, jpg=page+2;
+    object(page,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${jpg} 0 R >> >> /Contents ${stream} 0 R >>`]);
+    const content='q 595 0 0 842 0 0 cm /Im0 Do Q\n';
+    object(stream,[`<< /Length ${content.length} >>\nstream\n`,content,'endstream']);
+    object(jpg,[`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`,image.bytes,'\nendstream']);
+  }
+  const xref=length;
+  add(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for(const offset of offsets.slice(1)) add(String(offset).padStart(10,'0')+' 00000 n \n');
+  add(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+function makeWorkoutPdf(session,data,logo) {
+  const rows=[[]];
+  let used=0;
+  for(const set of data.setMetrics) {
+    const size=Math.max(1,set.moves.length);
+    if(used+size>(rows.length===1?4:23)){rows.push([]);used=0;}
+    rows.at(-1).push(set);used+=size;
+  }
+  const images=rows.map((sets,index)=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=reportPage.width*2.2;canvas.height=reportPage.height*2.2;
+    const ctx=canvas.getContext('2d');ctx.scale(canvas.width/reportPage.width,canvas.height/reportPage.height);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,reportPage.width,reportPage.height);
+    reportHeader(ctx,logo,session,index>0);
+    if(index===0)reportOverview(ctx,session,data);
+    reportSetTable(ctx,sets,index===0?648:154,index===0);
+    rule(ctx,795);
+    reportText(ctx,'WORKOUT MONITOR',37,812,{size:9,bold:true,color:'#4d555b'});
+    reportText(ctx,`Page ${index+1} / ${rows.length}`,558,812,{size:9,color:'#4d555b',align:'right'});
+    const base64=canvas.toDataURL('image/jpeg',.94).split(',')[1];
+    return {width:canvas.width,height:canvas.height,bytes:Uint8Array.from(atob(base64),c=>c.charCodeAt(0))};
+  });
+  return jpegPdf(images);
+}
+let pdfBusy=false;
+function updatePdfButtons(finished=workout.ended!==null) {
+  el('pdfExport').disabled=el('pdfShare').disabled=!finished || pdfBusy;
+}
+async function offerPdfToWhatsApp(pdf, session) {
+  const file=new File([pdf],workoutFilename('pdf',session),{type:'application/pdf'});
+  const payload={files:[file]};
+  try {
+    if (navigator.share && navigator.canShare?.(payload) && navigator.userActivation?.isActive!==false) {
+      text('exportStatus','Choose WhatsApp in the share menu.');
+      await navigator.share(payload);
+      text('exportStatus','PDF handed to the selected app.');
+      return;
+    }
+  } catch (error) {
+    if (error.name==='AbortError') {
+      text('exportStatus','Sharing closed. Use Download PDF if WhatsApp was unavailable.');
+      return;
+    }
+  }
+  if(session!==workout)return;
+  download(pdf,'pdf');
+  text('exportStatus','PDF downloaded. Attach it as a document in WhatsApp.');
+}
+async function exportWorkoutPdf(share) {
+  if(workout.ended===null || pdfBusy)return;
+  const session=workout;
+  pdfBusy=true;updatePdfButtons();text('exportStatus','Preparing PDF…');
+  try {
+    const logo=el('brandLogo');
+    // Reuse the displayed logo to preserve user activation for the share menu.
+    if(logo && !(logo.complete && logo.naturalWidth))await logo.decode();
+    if(session!==workout)return;
+    const pdf=makeWorkoutPdf(session,analyzeWorkout(session,exercises),logo);
+    if(share)await offerPdfToWhatsApp(pdf,session);
+    else {download(pdf,'pdf');text('exportStatus','PDF downloaded.');}
+  }catch{ text('exportStatus','Could not generate the PDF. Try again.'); }
+  finally{pdfBusy=false;updatePdfButtons();}
+}
+el('pdfExport').addEventListener('click',()=>void exportWorkoutPdf(false));
+el('pdfShare').addEventListener('click',()=>void exportWorkoutPdf(true));
+el('graphExport').addEventListener('click',()=>{
+  if (workout.ended===null) return;
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=650;
+  paintWorkoutGraph(canvas.getContext('2d'),canvas.width,canvas.height,true);
+  canvas.toBlob(blob=>{if(blob)download(blob,'png');},'image/png');
+});
+el('workoutCsv').addEventListener('click',()=>{
+  if (workout.ended===null) return;
+  const rows=[['record','phase','session_time_ms','phase_end_ms','timestamp_utc','bpm','rr_ms','strap_energy_kj','sensor_contact','battery_percent','estimated_total_kj','estimated_total_kcal','estimate_coverage_ms','exercise','load_kg','reps']];
+  for (const interval of workout.intervals) {
+    const moves=interval.phase==='set'?assignedExercises(workout,interval.start,exercises):[];
+    const addRow=(record,move)=>rows.push([record,phaseNames[interval.phase],Math.round(interval.start),
+      record==='interval'?Math.round(interval.end):'',new Date(workout.startedAt+interval.start).toISOString(),
+      '','','','','','','','',move?.name??'',move?.load??'',move?.reps??'']);
+    addRow('interval',moves[0]);
+    for(const move of moves.slice(1))addRow('set_exercise',move);
+  }
+  for (const point of workout.points) rows.push(['measurement',phaseNames[point.phase],Math.round(point.time),'',new Date(point.at).toISOString(),point.bpm,point.ticks.map(t=>(t*1000/1024).toFixed(2)).join(';'),point.energy??'',point.contact??'',point.battery??'','','','','','','']);
+  if(workout.coverageMs)rows.push(['estimate','',Math.round(elapsed(workout.ended)),'',new Date(workout.endedAt).toISOString(),'','','','','',workout.energyKj.toFixed(2),(workout.energyKj/4.184).toFixed(2),Math.round(workout.coverageMs),'','','']);
+  const csvCell=value=>typeof value==='string' && /^\s*[=+\-@]/.test(value)?`"'${value.replace(/"/g,'""')}"`: /[,\r\n"]/.test(String(value))?`"${String(value).replace(/"/g,'""')}"`:value;
+  download(new Blob([rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv'}),'csv');
+});
+el('sessionReport').addEventListener('toggle',drawWorkoutReport);
+el('sensorDetails').addEventListener('toggle',draw);
+window.addEventListener('resize',drawWorkoutReport);
+function status(message, live = false) { text('status', message); el('status').classList.toggle('live', live); }
+function controls() {
+  el('connect').disabled = busy || Boolean(device?.gatt.connected) || !navigator.bluetooth;
+  el('moreDevices').disabled = el('connect').disabled;
+  el('disconnect').disabled = busy || !device?.gatt.connected;
+  el('export').disabled = !samples.length;
+}
+function parseHeartRate(value) {
+  if (value.byteLength < 2) throw Error('Incomplete heart-rate packet');
+  const flags = value.getUint8(0);
+  let offset = 1;
+  const take16 = () => { const n = value.getUint16(offset, true); offset += 2; return n; };
+  const bpm = flags & 1 ? take16() : value.getUint8(offset++);
+  const contact = flags & 4 ? Boolean(flags & 2) : null;
+  const energy = flags & 8 ? take16() : null;
+  const ticks = [];
+  if (flags & 16) while (offset + 1 < value.byteLength) ticks.push(take16());
+  return {bpm, contact, energy, ticks};
+}
+function receive(event) {
+  let reading;
+  try { reading = parseHeartRate(event.target.value); } catch { return; }
+  const at = Date.now(), now=performance.now();
+  const {bpm, contact, energy, ticks} = reading;
+  samples.push({at, ...reading, battery});
+  for (const t of ticks) if (t > 0) beats.push(t * 1000 / 1024);
+  if (beats.length > 100) beats.splice(0, beats.length - 100);
+  lastBeatAt=now;liveBpm=bpm>0?bpm:null;
+  recordWorkout(reading,at,now);
+  text('rr', beats.length ? `${Math.round(beats.at(-1))} ms` : '—');
+  text('contact', contact === null ? 'Not reported' : contact ? 'Detected' : 'No contact');
+  text('energy', energy === null ? 'Not reported' : `${energy} kJ`);
+  controls(); draw(); renderWorkout(now);
+}
+function drawChart(id, points, right, span, color) {
+  const canvas = el(id), dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.font = '12px system-ui'; ctx.fillStyle = '#525252';
+  if (!points.length) { ctx.fillText('Waiting for data', 10, 20); return; }
+  const ys = points.map(point => point[1]);
+  const low = Math.floor((Math.min(...ys)-5)/10)*10, high = Math.ceil((Math.max(...ys)+5)/10)*10;
+  const left = 43, top = 13, bottom = h-12, width = Math.max(1,w-left-8);
+  for (let i=0; i<3; i++) {
+    const y = top+(bottom-top)*i/2;
+    ctx.strokeStyle = '#dedede'; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-8,y); ctx.stroke();
+    ctx.fillText(Math.round(high-(high-low)*i/2),2,y+4);
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+  points.forEach(([x,y],i) => {
+    const px = left + width*(1-(right-x)/span), py = bottom-(y-low)/(high-low)*(bottom-top);
+    if (i) ctx.lineTo(px,py); else ctx.moveTo(px,py);
+  });
+  ctx.stroke();
+  if (points.length === 1) {
+    const [x,y] = points[0];
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(left+width*(1-(right-x)/span),bottom-(y-low)/(high-low)*(bottom-top),3,0,Math.PI*2);ctx.fill();
+  }
+}
+function draw() {
+  const now = Date.now();
+  const recent = [];
+  for (let i=samples.length-1; i>=0 && samples[i].at>=now-60000; i--) recent.push([samples[i].at,samples[i].bpm]);
+  drawChart('hrChart',recent.reverse(),now,60000,'#276248');
+  const rr = beats.slice(-60);
+  drawChart('rrChart',rr.map((v,i)=>[i,v]),rr.length-1,Math.max(1,rr.length-1),'#1759a6');
+}
+const safe = async fn => { try { return await fn(); } catch { return null; } };
+function meta(label, value) {
+  const dt = document.createElement('dt'), dd = document.createElement('dd');
+  dt.textContent = label; dd.textContent = value || 'Not exposed'; el('info').append(dt,dd);
+}
+function setBattery(value) { battery = value; text('battery', `${value}%`); }
+function batteryNotification(e) { if (e.target.value.byteLength) setBattery(e.target.value.getUint8(0)); }
+async function loadOptional(server, hr) {
+  const location = await safe(async () => (await (await hr.getCharacteristic(sensorId(0x2a38))).readValue()).getUint8(0));
+  if (device?.gatt.connected !== true) return;
+  text('location', location === null ? 'Not exposed' : (['Other','Chest','Wrist','Finger','Hand','Ear lobe','Foot'][location] ?? `Code ${location}`));
+  batteryLevel = await safe(async () => (await server.getPrimaryService(sensorId(0x180f))).getCharacteristic(sensorId(0x2a19)));
+  if (batteryLevel) {
+    const charge = await safe(async () => (await batteryLevel.readValue()).getUint8(0));
+    if (charge !== null) setBattery(charge);
+    batteryLevel.addEventListener('characteristicvaluechanged', batteryNotification);
+    if (batteryLevel.properties?.notify) await safe(() => batteryLevel.startNotifications());
+  }
+  if (battery === null) text('battery','Not exposed');
+  if (mobileBluetooth) return;
+  const info = await safe(() => server.getPrimaryService(0x180a));
+  if (info) for (const [label,id] of [['Manufacturer',0x2a29],['Model',0x2a24],['Serial number',0x2a25],['Firmware',0x2a26],['Hardware',0x2a27],['Software',0x2a28]]) {
+    const value = await safe(async () => new TextDecoder().decode(await (await info.getCharacteristic(id)).readValue()).replace(/\0/g,'').trim());
+    if (value) meta(label,value);
+  }
+  const services = await safe(() => server.getPrimaryServices());
+  if (services?.length) text('services', 'Accessible services: ' + services.map(s => nameFor[s.uuid.slice(4,8)] || s.uuid).join(', '));
+}
+function closeConnection() {
+  measurement?.removeEventListener('characteristicvaluechanged',receive);
+  batteryLevel?.removeEventListener('characteristicvaluechanged',batteryNotification);
+  measurement = batteryLevel = null;
+  lastBeatAt=null;text('bpm','—');
+  status('Sensor disconnected. Reconnect to resume heart-rate recording.');
+  controls();
+}
+async function connect(showAll = false) {
+  if (busy || device?.gatt.connected || !navigator.bluetooth) return;
+  busy=true; controls();
+  let chosen, stage='chooser';
+  try {
+    chosen = await navigator.bluetooth.requestDevice(buildChooserOptions(showAll));
+    if (!chosen?.gatt) {
+      status('No Bluetooth sensor selected.');
+      return;
+    }
+    device?.removeEventListener('gattserverdisconnected',closeConnection);
+    device=chosen;
+    device.addEventListener('gattserverdisconnected',closeConnection);
+    status(`Connecting to ${device.name || 'heart rate monitor'}…`);
+    stage='connect';
+    const server = await device.gatt.connect();
+    stage='heart rate service';
+    const hr = await server.getPrimaryService(sensorId(0x180d));
+    measurement = await hr.getCharacteristic(sensorId(0x2a37));
+    samples=[];beats=[];battery=null;
+    for (const id of ['bpm','rr','battery','contact','energy','location']) text(id,'—');
+    text('services','');el('info').replaceChildren();
+    meta('Device',device.name);draw();
+    measurement.addEventListener('characteristicvaluechanged',receive);
+    stage='heart rate notifications';
+    await measurement.startNotifications();
+    status(`Live · ${device.name || 'heart rate monitor'}`,true);
+    await loadOptional(server,hr);
+  } catch (e) {
+    if (chosen) {
+      chosen.removeEventListener('gattserverdisconnected',closeConnection);
+      if (chosen.gatt.connected) chosen.gatt.disconnect();
+      closeConnection();
+      device=null;
+    }
+    const detail = e?.message || (typeof e==='string' ? e : '');
+    if (stage==='chooser' && e?.name==='NotFoundError') status('No sensor selected. Turn on heart-rate broadcast or try More devices.');
+    else if (stage==='chooser') status(`Could not open the Bluetooth device list${detail ? ': '+detail : '. Try reopening this page in Bluefy.'}`);
+    else if (stage==='heart rate service' && e?.name==='NotFoundError') status(`${chosen.name||'This device'} did not offer standard Bluetooth heart-rate data.`);
+    else status(`Could not open ${stage}${detail ? ': '+detail : '. Try reconnecting.'}`);
+  } finally {busy=false;controls();}
+}
+el('connect').addEventListener('click',()=>connect());
+el('moreDevices').addEventListener('click',()=>connect(true));
+el('disconnect').addEventListener('click',()=>device?.gatt.disconnect());
+el('export').addEventListener('click',()=>{
+  const csv=['timestamp_utc,bpm,rr_intervals_ms,sensor_contact,energy_kj,battery_percent',...samples.map(s=>[new Date(s.at).toISOString(),s.bpm,s.ticks.map(t=>(t*1000/1024).toFixed(2)).join(';'),s.contact??'',s.energy??'',s.battery??''].join(','))].join('\r\n');
+  if(exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=exportUrl;a.download=`hrm600-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+});
+if(!navigator.bluetooth) status('Web Bluetooth is unavailable. Open the dashboard in desktop Google Chrome from its local launcher.');
+refreshLogo();renderProfiles();renderPlanSelectors();renderWorkout();controls();draw();window.addEventListener('resize',draw);
+setInterval(renderWorkout,200);setInterval(draw,1000);
+</script></body></html>
