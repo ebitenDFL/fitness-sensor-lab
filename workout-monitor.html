@@ -8,15 +8,37 @@
 :root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#d9d9d9;--muted:#525252;--lime:#276248;--blue:#1759a6}body{color:#111}.card,details{box-shadow:0 2px 9px #11111108}.number{color:#111}.phase-set{color:#276248}.phase-rest{color:#1759a6}button.primary{background:#141414;color:#fff;border-color:#141414}.rest-button{background:#e5efff;color:#123b6a}.end-button{color:#9e1d2a}.status.live{color:#276248}.profile input,.profile select,dialog input,dialog select,.set-editor input,.set-editor select{background:white;color:#111;border:1px solid #adadad}.profile select,.set-editor select,dialog select{font:inherit}.set-editor input,.set-editor select{width:100%;font:inherit;padding:8px;border-radius:7px}.report-actions button.primary{margin-left:auto}.brand-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.brand-slot{min-width:145px;min-height:54px;padding:7px 12px;display:flex;align-items:center;justify-content:center;border:1px dashed #bcbcbc;border-radius:9px}.brand-slot:has(img:not([hidden])){border-color:transparent;justify-content:flex-start;padding-left:0}.brand-slot img{max-width:240px;max-height:57px;object-fit:contain}.file-label{cursor:pointer;display:inline-block;font-weight:650;font-size:14px;text-decoration:underline;padding:10px 4px}.file-label:focus-within{outline:2px solid var(--blue)}.file-label input{position:absolute;width:1px;height:1px;opacity:0}.zone-tag{font-size:15px;font-weight:720}.zone-key{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.zone-key span{font-size:13px;font-weight:700}.set-editor{display:grid;grid-template-columns:minmax(80px,.7fr) minmax(165px,2fr) minmax(75px,.7fr) minmax(85px,.8fr);gap:8px;align-items:end;padding:9px 0;border-top:1px solid var(--line)}.set-editor label{display:grid;gap:3px;font-size:14px;color:var(--muted)}.set-number{align-self:center}.export-intro{margin:12px 0}.report-tools{margin-top:12px}.report-tools .bar{margin-bottom:10px}.exercise-list{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow:auto}.exercise-list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.exercise-list button{padding:5px 9px;font-size:14px}[hidden]{display:none!important}@media(max-width:650px){.set-editor{grid-template-columns:1fr 1fr}.set-editor .set-exercise{grid-column:1/-1;grid-row:2}.set-number{grid-column:1/-1}.report-actions button.primary{margin-left:0}}
 .set-group{padding:11px 0;border-top:1px solid var(--line)}.set-group .bar{margin:0 0 2px}.set-editor{grid-template-columns:minmax(145px,2fr) minmax(75px,.6fr) minmax(85px,.7fr) 96px;border-top:0;padding:6px 0}.add-set-exercise,.remove-set-exercise{font-size:14px;padding:7px 9px}.set-editor .set-exercise{grid-column:auto;grid-row:auto}.remove-set-exercise{justify-self:end}@media(max-width:650px){.set-editor{grid-template-columns:1fr 1fr}.set-editor .set-exercise{grid-column:1/-1}.remove-set-exercise{grid-column:1/-1}}
 .brand-bar{justify-content:flex-start;flex-wrap:nowrap;border:0;margin:0;padding:0;min-width:0;gap:clamp(10px,2vw,23px)}.brand-bar .brand-slot{flex-shrink:0;min-width:0;min-height:43px;padding:6px 9px}.brand-bar .brand-slot:has(img:not([hidden])){padding:0}.brand-bar .brand-slot img{max-width:clamp(70px,21vw,188px);max-height:54px}.brand-bar h1{font-size:clamp(24px,5.4vw,48px)}.brand-options{align-items:center;margin-top:9px}.brand-options button{font-size:14px;padding:7px 10px}footer{border-top:1px solid var(--line);margin-top:20px}
+.plan-control{margin:12px 0}.plan-control select{font:inherit;padding:8px;min-width:0;max-width:100%}.plan-control .actions{align-items:center}.plan-row{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.plan-row label{display:grid;gap:4px;margin:7px 0}.plan-row .actions{margin-top:6px}.plan-context{margin:0 0 7px}.clock.rest-urgent{color:#a3192b}.rest-overlay{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;background:#171717;color:#fff;text-align:center}.rest-overlay strong{color:#ff8190;font-size:clamp(88px,27vw,230px);line-height:1;font-variant-numeric:tabular-nums}.rest-overlay .actions{justify-content:center}.rest-overlay button{background:#fff;color:#111}.rest-options>label{display:block;margin:10px 0}.rest-options input[type=number]{max-width:100px}
 </style></head><body><main>
 <header><div class="brand-bar"><div class="brand-slot"><img id="brandLogo" alt="Workout logo" hidden><span id="brandPlaceholder" class="label">Your logo</span></div><h1>Workout Monitor</h1></div><div class="actions"><button id="connect">Connect sensor</button><button id="moreDevices" title="Look for a heart-rate sensor that did not appear in the first list">More devices</button><button id="disconnect" disabled>Disconnect</button></div></header>
-<section class="card session" aria-label="Session"><div><div class="label">Session time</div><strong id="sessionTime">00:00</strong></div><div class="profile"><label class="label" for="profileSelect">Profile</label><select id="profileSelect"></select><button id="editProfile">Profiles</button></div></section>
+<section class="card session" aria-label="Session"><div><div class="label">Session time</div><strong id="sessionTime">00:00</strong></div><div class="profile"><label class="label" for="profileSelect">Profile</label><select id="profileSelect"></select><button id="editProfile">Profiles</button><button id="openCloud" type="button">Online profiles</button></div></section>
 <div id="status" class="status" role="status">Wake your sensor or turn on heart-rate broadcast, then connect.</div>
 <section class="training" aria-label="Live workout">
 <article class="card"><h2>Heart rate</h2><div><span id="bpm" class="number">—</span><span class="unit">bpm</span></div><div><div id="liveZone" class="zone-tag"></div><small id="range">Session min / avg / max</small></div></article>
 <article class="card"><h2 id="phase" aria-live="polite">Ready</h2><strong id="phaseTime" class="clock">00:00</strong><small id="phaseHint">Press SET to start</small></article>
 </section>
 <div class="actions workout"><button class="primary" id="startSet" aria-pressed="false">SET</button><button class="rest-button" id="startRest" aria-pressed="false" disabled>REST</button><button id="resetWorkout">RESET</button><button class="end-button" id="endWorkout" disabled>END SESSION</button></div>
+<section class="card plan-control" aria-label="Workout plan">
+<div class="actions"><label>Workout plan <select id="workoutPlan"></select></label><button id="openPlans" type="button">Edit plans</button><button id="openRestSettings" type="button">Rest settings</button></div>
+<p class="plan-context" id="planContext" hidden></p>
+</section>
+<dialog id="plansDialog" aria-labelledby="plansHeading">
+<form id="planForm"><div class="bar"><h2 id="plansHeading">Workout plans</h2><button id="newPlan" type="button">New plan</button></div>
+<div class="profile-fields"><label>Saved plan<select id="planToEdit"></select></label><label>Plan name<input id="planName" maxlength="60" required></label></div>
+<div id="planRows"></div>
+<div class="actions"><button id="addPlanRow" type="button">Add set</button><button id="closePlans" type="button">Close</button><button class="primary">Save plan</button></div>
+<p id="planMessage" role="status"></p></form></dialog>
+<dialog id="restDialog" aria-labelledby="restHeading">
+<form id="restForm" class="rest-options"><h2 id="restHeading">Rest settings</h2>
+<label>Ideal rest (seconds) <input id="restSeconds" type="number" min="10" max="1800" step="1" required></label>
+<label><input id="restOverlayEnabled" type="checkbox"> Full-screen countdown in the last 10 seconds</label>
+<label><input id="autoStartSet" type="checkbox"> Start the next set automatically when rest ends</label>
+<div class="actions"><button id="closeRestSettings" type="button">Cancel</button><button class="primary">Save rest settings</button></div>
+<p id="restSettingsMessage" role="status"></p></form></dialog>
+<div id="restOverlay" class="rest-overlay" role="region" aria-label="Rest countdown" hidden>
+<h2>Rest ends in</h2><strong id="restOverlayTime">10</strong>
+<div class="actions"><button id="hideRestOverlay" type="button">Hide countdown</button><button id="overlayStartSet" type="button">Start set now</button></div>
+</div>
 <section class="summary-strip" aria-label="Session totals">
 <article class="card"><span class="label">Set time</span><strong id="setTotal">00:00</strong></article>
 <article class="card"><span class="label">Rest time</span><strong id="restTotal">00:00</strong></article>
@@ -43,9 +65,20 @@
 <label>Energy equation<select id="profileEquation"><option value="">Skip estimate</option><option value="female">Female coefficient</option><option value="male">Male coefficient</option></select></label>
 <label class="wide">Maximum HR (bpm, optional)<input id="profileMaxHr" type="number" min="80" max="250" step="1" placeholder="Estimate from adult age if left blank"></label>
 </div>
-<small>Profiles stay in this Chrome browser. The optional calorie estimate uses heart rate, age, weight, and a sex-specific equation. It is approximate for lifting and recovery.</small>
+<small id="profileStorageHint">Profiles stay on this device. The optional calorie estimate is approximate for lifting and recovery.</small>
 <p id="profileMessage" role="status"></p><div class="actions report-actions"><button type="button" id="cancelProfile">Cancel</button><button class="primary">Save profile</button></div>
 </form></dialog>
+<dialog id="cloudDialog" aria-labelledby="cloudHeading">
+<form id="cloudForm"><h2 id="cloudHeading">Online profiles</h2>
+<div class="profile-fields" id="cloudSignInFields">
+<label>Email<input id="cloudEmail" type="email" autocomplete="username" required></label>
+<label>Password<input id="cloudPassword" type="password" autocomplete="current-password" required></label>
+</div>
+<p id="cloudHelp">Sign in with an account created for your Supabase project.</p>
+<p id="cloudMessage" role="status"></p>
+<div class="actions"><button id="closeCloud" type="button">Close</button><button id="cloudSignIn" class="primary">Sign in</button>
+<button id="cloudImport" type="button" hidden>Import this device’s profiles</button><button id="cloudSignOut" type="button" hidden>Sign out</button></div></form>
+</dialog>
 <dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><form id="exerciseForm">
 <h2 id="exerciseTitle">Exercise library</h2>
 <ul id="exerciseList" class="exercise-list"></ul>
@@ -114,6 +147,7 @@ try {
 const activeProfile = () => profiles.find(p => p.id === selectedProfileId) || null;
 function newWorkout(started = null, profile = null) {
   return {started, startedAt:started===null?null:Date.now(), ended:null, endedAt:null, phase:null, phaseStart:0, intervals:[], profile, points:[], setDetails:{},
+    plan:null, setNumber:0, overlayDismissed:false,
     min:Infinity, max:-Infinity, sum:0, energyKj:0, coverageMs:0};
 }
 let workout = newWorkout();
@@ -142,6 +176,8 @@ function changePhase(phase, now=performance.now()) {
     if (phase !== 'set') return;
     const profile=activeProfile();
     workout=newWorkout(now,profile ? {...profile} : null);
+    const plan=plans.find(item=>item.id===selectedPlanId);
+    if (plan) workout.plan={name:plan.name, sets:plan.rows.flatMap(row=>Array.from({length:row.repeat},()=>[...row.exerciseIds]))};
     el('sessionReport').open=false;
     renderSetEditors();
   } else {
@@ -150,10 +186,18 @@ function changePhase(phase, now=performance.now()) {
   }
   workout.phase=phase;
   workout.phaseStart=elapsed(now);
+  workout.overlayDismissed=false;
+  if (phase==='set') {
+    const exerciseIds=workout.plan?.sets[workout.setNumber];
+    workout.setNumber++;
+    if (exerciseIds?.length) workout.setDetails[workout.phaseStart]=exerciseIds.map(exerciseId=>({exerciseId}));
+  }
   renderWorkout(now);
 }
 function resetWorkout(now=performance.now()) {
+  const plan=sessionActive()?workout.plan:null;
   workout=sessionActive() ? newWorkout(now,workout.profile) : newWorkout();
+  workout.plan=plan;
   el('sessionReport').open=false;
   renderSetEditors();
   renderWorkout(now);
@@ -236,8 +280,31 @@ function renderWorkout(now=performance.now()) {
   text('sessionTime',formatTime(time));
   text('phase',finished?'Session ended':workout.phase?phaseNames[workout.phase]:'Ready');
   el('phase').className=workout.phase && !finished ? 'phase-'+workout.phase : '';
+  const inRest=active && workout.phase==='rest';
+  const remaining=restSettings.seconds*1000-(time-workout.phaseStart);
+  if (inRest && remaining<=0 && restSettings.autoStart && !document.hidden) {
+    changePhase('set',now);
+    return;
+  }
+  const secondsLeft=Math.max(0,Math.ceil(remaining/1000));
   text('phaseTime',formatTime(workout.phase?time-workout.phaseStart:0));
-  text('phaseHint',finished?'Press SET for a new session':workout.phase?'Current interval':active?'Choose SET or REST':'Press SET to start');
+  el('phaseTime').classList.toggle('rest-urgent',inRest && remaining<=10000);
+  text('phaseHint',inRest?(secondsLeft?`Rest target in ${formatTime(secondsLeft*1000)}`:'Rest target reached'):
+    finished?'Press SET for a new session':workout.phase?'Current interval':active?'Choose SET or REST':'Press SET to start');
+  const showOverlay=inRest && remaining>-1000 && remaining<=10000 && restSettings.overlay && !workout.overlayDismissed &&
+    !document.querySelector('dialog[open]');
+  el('restOverlay').hidden=!showOverlay;
+  if (showOverlay) text('restOverlayTime',secondsLeft);
+  el('workoutPlan').disabled=active;
+  el('openPlans').disabled=active;
+  el('openRestSettings').disabled=active;
+  const plannedNumber=workout.phase==='set'?workout.setNumber:workout.setNumber+1;
+  const plannedExercises=active && workout.plan?.sets[plannedNumber-1];
+  const names=plannedExercises?plannedExercises.map(id=>exercises.find(item=>item.id===id)?.name || 'Unassigned'):null;
+  el('planContext').hidden=!(active && workout.plan);
+  if (active && workout.plan) text('planContext',names?
+    `${workout.plan.name} · ${inRest?'Next: ':''}Set ${plannedNumber} of ${workout.plan.sets.length} · ${names.join(' + ')}`:
+    `${workout.plan.name} · ${inRest?'Next: ':''}Extra set ${plannedNumber} · Assign exercises after ending the session`);
   text('setTotal',formatTime(tagged.set));
   text('restTotal',formatTime(tagged.rest));
   const points=workout.points.length;
@@ -257,6 +324,7 @@ function renderWorkout(now=performance.now()) {
   el('sessionReport').hidden=!finished;
   el('profileSelect').disabled=active;
   el('editProfile').disabled=active;
+  el('openCloud').disabled=active;
   const isFresh=lastBeatAt!==null && now-lastBeatAt<=5000;
   text('bpm',isFresh?liveBpm:'—');
   deviceZone(profile,isFresh?liveBpm:null);
@@ -266,10 +334,15 @@ function renderProfiles() {
   select.replaceChildren(new Option('No profile',''));
   for (const profile of profiles) select.add(new Option(profile.name,profile.id));
   select.value=activeProfile()?.id || '';
+  text('profileStorageHint',cloudSession?
+    'Profiles are saved to your FitLab account. The optional calorie estimate is approximate for lifting and recovery.':
+    'Profiles stay on this device. The optional calorie estimate is approximate for lifting and recovery.');
 }
 function saveProfiles(next, selected) {
-  try { localStorage.setItem(profileKey,JSON.stringify({profiles:next,selected})); }
-  catch { return false; }
+  if (!cloudSession) {
+    try { localStorage.setItem(profileKey,JSON.stringify({profiles:next,selected})); }
+    catch { return false; }
+  }
   profiles=next;selectedProfileId=selected;
   renderProfiles();renderWorkout();
   return true;
@@ -295,7 +368,7 @@ el('editProfile').addEventListener('click',()=>{
 });
 el('newProfile').addEventListener('click',()=>{editProfile(null);el('profileName').focus();});
 el('cancelProfile').addEventListener('click',()=>el('profileDialog').close());
-el('profileForm').addEventListener('submit',event=>{
+el('profileForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const name=el('profileName').value.trim();
   if (!name) {text('profileMessage','Enter a name.');return;}
@@ -303,8 +376,120 @@ el('profileForm').addEventListener('submit',event=>{
     height:el('profileHeight').valueAsNumber,weight:el('profileWeight').valueAsNumber,equation:el('profileEquation').value,
     maxHr:el('profileMaxHr').valueAsNumber || null};
   const next=editingId?profiles.map(p=>p.id===editingId?profile:p):[...profiles,profile];
-  if (!saveProfiles(next,profile.id)) {text('profileMessage','Chrome could not save this profile.');return;}
+  if (cloudSession) {
+    const submit=event.submitter || el('profileForm').querySelector('button.primary');
+    if(submit.disabled)return;
+    submit.disabled=el('cancelProfile').disabled=el('newProfile').disabled=true;
+    text('profileMessage','Saving profile online…');
+    try {await upsertCloudProfiles([profile]);}
+    catch(error){text('profileMessage',error.message || 'Could not save the profile online.');return;}
+    finally {submit.disabled=el('cancelProfile').disabled=el('newProfile').disabled=false;}
+  }
+  if (!saveProfiles(next,profile.id)) {text('profileMessage','This browser could not save the profile.');return;}
   el('profileDialog').close();
+});
+const cloudUrl='https://gcfbtrewueuqonikswwa.supabase.co';
+const cloudPublishableKey='sb_publishable_WJ3zddzeA2shhOebqJk7yw_mhfXWYWZ';
+const cloudTable='/rest/v1/workout_monitor_profiles';
+let cloudSession=null, deviceProfiles=null, cloudBusy=false;
+async function cloudRequest(path,{method='GET',body,token,prefer}={}) {
+  const headers={apikey:cloudPublishableKey};
+  if (body!==undefined) headers['Content-Type']='application/json';
+  if (token) headers.Authorization=`Bearer ${token}`;
+  if (prefer) headers.Prefer=prefer;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  let response,result;
+  try {
+    response=await fetch(cloudUrl+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),
+      cache:'no-store',redirect:'error',credentials:'omit',signal:controller.signal});
+    result=await response.json().catch(()=>null);
+  } catch {
+    throw Error('FitLab could not be reached. Check your connection and try again.');
+  } finally {clearTimeout(timeout);}
+  if(!response.ok) {
+    if(path.startsWith('/auth/'))throw Error(response.status===429?'Too many sign-in attempts. Try again in a minute.':'Sign-in expired or credentials were rejected. Check your FitLab account.');
+    if(response.status===401)throw Error('Your online sign-in expired. Sign out and sign in again.');
+    throw Error('FitLab could not save or load profiles. Try again.');
+  }
+  return result;
+}
+function onlineSession(result) {
+  if(!result?.access_token || !result?.refresh_token)throw Error('FitLab did not return a sign-in session.');
+  return {token:result.access_token,refresh:result.refresh_token,expires:Date.now()+1000*(result.expires_in || 3600)};
+}
+async function onlineToken() {
+  if(Date.now()>=cloudSession.expires-60000)cloudSession=onlineSession(await cloudRequest('/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',body:{refresh_token:cloudSession.refresh}
+  }));
+  return cloudSession.token;
+}
+async function readCloudProfiles(token) {
+  const result=await cloudRequest(cloudTable+'?select=profile_id,profile',{token});
+  if(!Array.isArray(result))throw Error('FitLab returned an invalid profile list.');
+  return result.filter(row=>typeof row.profile?.name==='string')
+    .map(row=>({...row.profile,id:row.profile_id})).sort((a,b)=>a.name.localeCompare(b.name));
+}
+async function upsertCloudProfiles(items,importing=false) {
+  if(!items.length)return;
+  const body=items.map(({id,name,age,height,weight,equation,maxHr})=>({profile_id:id,profile:{name,age,height,weight,equation,maxHr}}));
+  await cloudRequest(cloudTable+'?on_conflict=owner_id,profile_id',{
+    method:'POST',token:await onlineToken(),body,
+    prefer:importing?'resolution=ignore-duplicates':'resolution=merge-duplicates'
+  });
+}
+function renderCloud() {
+  const signedIn=Boolean(cloudSession);
+  el('cloudSignInFields').hidden=signedIn;
+  el('cloudEmail').disabled=el('cloudPassword').disabled=signedIn || cloudBusy;
+  el('cloudSignIn').hidden=signedIn;
+  el('cloudSignOut').hidden=!signedIn;
+  el('cloudImport').hidden=!signedIn || !deviceProfiles?.profiles.length;
+  for(const id of ['cloudSignIn','cloudSignOut','cloudImport','closeCloud'])el(id).disabled=cloudBusy;
+  text('cloudHelp',signedIn?'You’re using online profiles. Sign out to switch back to profiles stored on this device.':
+    'Sign in with your FitLab app account. Profiles stay local until you choose to import them.');
+  text('openCloud',signedIn?'Online profiles · signed in':'Online profiles');
+}
+el('openCloud').addEventListener('click',()=>{
+  text('cloudMessage','');renderCloud();el('cloudDialog').showModal();
+});
+el('closeCloud').addEventListener('click',()=>el('cloudDialog').close());
+el('cloudDialog').addEventListener('cancel',event=>{if(cloudBusy)event.preventDefault();});
+el('profileDialog').addEventListener('cancel',event=>{if(el('cancelProfile').disabled)event.preventDefault();});
+el('cloudForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(cloudBusy || cloudSession || sessionActive())return;
+  const email=el('cloudEmail').value.trim(), password=el('cloudPassword').value;
+  cloudBusy=true;renderCloud();text('cloudMessage','Signing in…');
+  try {
+    const login=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    const nextSession=onlineSession(login), nextProfiles=await readCloudProfiles(nextSession.token);
+    deviceProfiles={profiles,selected:selectedProfileId};
+    cloudSession=nextSession;
+    saveProfiles(nextProfiles,nextProfiles[0]?.id || '');
+    text('cloudMessage',`Signed in. ${nextProfiles.length} online profiles loaded.`);
+  } catch(error){text('cloudMessage',error.message || 'Could not sign in to FitLab.');}
+  finally {el('cloudPassword').value='';cloudBusy=false;renderCloud();}
+});
+el('cloudImport').addEventListener('click',async()=>{
+  if(cloudBusy || !cloudSession || !deviceProfiles?.profiles.length || sessionActive())return;
+  cloudBusy=true;renderCloud();text('cloudMessage','Copying profiles to FitLab…');
+  try {
+    await upsertCloudProfiles(deviceProfiles.profiles,true);
+    const next=await readCloudProfiles(await onlineToken());
+    saveProfiles(next,next.some(p=>p.id===selectedProfileId)?selectedProfileId:next[0]?.id || '');
+    text('cloudMessage','Profiles copied. Existing online profiles were kept.');
+  } catch(error){text('cloudMessage',error.message || 'Could not import profiles.');}
+  finally {cloudBusy=false;renderCloud();}
+});
+el('cloudSignOut').addEventListener('click',()=>{
+  if(cloudBusy || !cloudSession || sessionActive())return;
+  const token=cloudSession.token;
+  cloudSession=null;
+  profiles=deviceProfiles.profiles;selectedProfileId=deviceProfiles.selected;deviceProfiles=null;
+  renderProfiles();renderWorkout();renderCloud();
+  void cloudRequest('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
+  text('cloudMessage','Signed out. Profiles on this device are active.');
 });
 el('startSet').addEventListener('click',()=>changePhase('set'));
 el('startRest').addEventListener('click',()=>changePhase('rest'));
@@ -327,6 +512,7 @@ const planExercises=[
   'Battle ropes','Plank','Cable woodchopper'
 ];
 const logoKey='hrm600.workout.logo.v1';
+const defaultLogo='data:image/png;base64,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';
 const kinds={strength:'Weightlifting',cardio:'Cardio',other:'Other'};
 let exercises=[], exerciseEdit='', logoData='';
 const exerciseNameKey=name=>name.normalize('NFKC').toLocaleLowerCase().replace(/[‐‑–—-]/g,' ').trim().replace(/\s+/g,' ');
@@ -355,8 +541,8 @@ function importPlanExercises() {
 importPlanExercises();
 function refreshLogo() {
   const image=el('brandLogo');
-  if (logoData) image.src=logoData; else image.removeAttribute('src');
-  image.hidden=!logoData;el('brandPlaceholder').hidden=Boolean(logoData);el('removeLogo').hidden=!logoData;
+  image.src=logoData || defaultLogo;
+  image.hidden=false;el('brandPlaceholder').hidden=true;el('removeLogo').hidden=!logoData;
 }
 el('logoFile').addEventListener('change',async event=>{
   const file=event.target.files[0];event.target.value='';
@@ -378,7 +564,7 @@ el('logoFile').addEventListener('change',async event=>{
   } catch {text('brandMessage','Chrome could not save this logo.');}
 });
 el('removeLogo').addEventListener('click',()=>{
-  try {localStorage.removeItem(logoKey);logoData='';refreshLogo();text('brandMessage','Logo removed.');}
+  try {localStorage.removeItem(logoKey);logoData='';refreshLogo();text('brandMessage','Default NovaBody logo restored.');}
   catch {text('brandMessage','Chrome could not remove the logo.');}
 });
 function editExercise(exercise=null) {
@@ -419,6 +605,119 @@ el('exerciseForm').addEventListener('submit',event=>{
   exercises=next;renderExerciseList();renderSetEditors();editExercise();text('exerciseMessage','Exercise saved.');
 });
 const maxExercisesPerSet=3;
+const workoutPlansKey='hrm600.workout.plans.v1';
+const restSettingsKey='hrm600.workout.rest.v1';
+function readSetting(key,fallback) {
+  try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
+}
+const savedPlans=readSetting(workoutPlansKey,{});
+let plans=Array.isArray(savedPlans.plans)?savedPlans.plans:[];
+let selectedPlanId=typeof savedPlans.selected==='string'?savedPlans.selected:'';
+const savedRest=readSetting(restSettingsKey,{});
+let restSettings={seconds:Number.isInteger(savedRest.seconds) && savedRest.seconds>=10 && savedRest.seconds<=1800?savedRest.seconds:60,
+  overlay:savedRest.overlay===true,autoStart:savedRest.autoStart===true};
+let editingPlanId='', draftRows=[];
+function persistPlans(next,selected) {
+  try {localStorage.setItem(workoutPlansKey,JSON.stringify({plans:next,selected}));} catch {return false;}
+  plans=next;selectedPlanId=selected;
+  renderPlanSelectors();
+  return true;
+}
+function renderPlanSelectors() {
+  const select=el('workoutPlan'), editor=el('planToEdit');
+  select.replaceChildren(new Option('Manual workout',''),...plans.map(plan=>new Option(plan.name,plan.id)));
+  editor.replaceChildren(new Option('New plan',''),...plans.map(plan=>new Option(plan.name,plan.id)));
+  select.value=plans.some(plan=>plan.id===selectedPlanId)?selectedPlanId:'';
+  editor.value=plans.some(plan=>plan.id===editingPlanId)?editingPlanId:'';
+}
+function planButton(label,handler) {
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;button.addEventListener('click',handler);
+  return button;
+}
+function renderPlanRows() {
+  const parent=el('planRows');
+  parent.replaceChildren();
+  draftRows.forEach((set,index)=>{
+    const card=document.createElement('section'), title=document.createElement('strong');
+    card.className='plan-row';title.textContent=`Plan step ${index+1}`;card.append(title);
+    set.exerciseIds.forEach((id,position)=>{
+      const label=document.createElement('label'), select=document.createElement('select');
+      label.textContent=`Exercise ${position+1}`;
+      select.required=true;select.add(new Option('Choose an exercise',''));
+      for(const exercise of exercises)select.add(new Option(exercise.name,exercise.id));
+      select.value=id;
+      select.addEventListener('change',()=>{set.exerciseIds[position]=select.value;});
+      label.append(select);
+      if(position>0)label.append(planButton(`Remove exercise ${position+1}`,()=>{set.exerciseIds.splice(position,1);renderPlanRows();}));
+      card.append(label);
+    });
+    const repeatLabel=document.createElement('label'), repeat=document.createElement('input');
+    repeatLabel.textContent='Repeat this set';repeat.type='number';repeat.min='1';repeat.max='30';repeat.required=true;
+    repeat.value=set.repeat;repeat.addEventListener('input',()=>{set.repeat=repeat.value;});
+    repeatLabel.append(repeat);card.append(repeatLabel);
+    const tools=document.createElement('div');tools.className='actions';
+    if(set.exerciseIds.length<maxExercisesPerSet)tools.append(planButton('Add superset exercise',()=>{
+      set.exerciseIds.push('');renderPlanRows();
+    }));
+    const move=offset=>{
+      const destination=index+offset;
+      [draftRows[index],draftRows[destination]]=[draftRows[destination],draftRows[index]];
+      renderPlanRows();
+    };
+    if(index>0)tools.append(planButton('Move up',()=>move(-1)));
+    if(index<draftRows.length-1)tools.append(planButton('Move down',()=>move(1)));
+    if(draftRows.length>1)tools.append(planButton('Remove set',()=>{draftRows.splice(index,1);renderPlanRows();}));
+    card.append(tools);parent.append(card);
+  });
+}
+function editPlan(id='') {
+  const plan=plans.find(item=>item.id===id);
+  editingPlanId=plan?.id || '';
+  draftRows=plan ? plan.rows.map(row=>({repeat:row.repeat,exerciseIds:[...row.exerciseIds]})) : [{repeat:1,exerciseIds:['']}];
+  el('planName').value=plan?.name || '';
+  text('planMessage','');renderPlanSelectors();renderPlanRows();
+}
+el('workoutPlan').addEventListener('change',event=>{
+  if(!persistPlans(plans,event.target.value)){renderPlanSelectors();status('This browser could not save the plan selection.');}
+});
+el('openPlans').addEventListener('click',()=>{editPlan(selectedPlanId);el('plansDialog').showModal();});
+el('closePlans').addEventListener('click',()=>el('plansDialog').close());
+el('newPlan').addEventListener('click',()=>editPlan());
+el('planToEdit').addEventListener('change',event=>editPlan(event.target.value));
+el('addPlanRow').addEventListener('click',()=>{
+  if(draftRows.length>=60){text('planMessage','A plan can have up to 60 steps.');return;}
+  draftRows.push({repeat:1,exerciseIds:['']});renderPlanRows();
+});
+el('planForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const name=el('planName').value.trim();
+  if(!name){text('planMessage','Enter a plan name.');return;}
+  const id=editingPlanId || crypto.randomUUID();
+  const rows=draftRows.map(row=>({repeat:Number(row.repeat),exerciseIds:[...row.exerciseIds]}));
+  if(rows.some(row=>new Set(row.exerciseIds).size!==row.exerciseIds.length)){
+    text('planMessage','Choose different exercises within each superset.');return;
+  }
+  const plan={id,name,rows};
+  if(!persistPlans([...plans.filter(item=>item.id!==id),plan].sort((a,b)=>a.name.localeCompare(b.name)),id)){
+    text('planMessage','This browser could not save the plan.');return;
+  }
+  el('plansDialog').close();
+});
+el('openRestSettings').addEventListener('click',()=>{
+  el('restSeconds').value=restSettings.seconds;el('restOverlayEnabled').checked=restSettings.overlay;
+  el('autoStartSet').checked=restSettings.autoStart;text('restSettingsMessage','');el('restDialog').showModal();
+});
+el('closeRestSettings').addEventListener('click',()=>el('restDialog').close());
+el('restForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const next={seconds:el('restSeconds').valueAsNumber,overlay:el('restOverlayEnabled').checked,autoStart:el('autoStartSet').checked};
+  try {localStorage.setItem(restSettingsKey,JSON.stringify(next));}
+  catch {text('restSettingsMessage','This browser could not save the rest settings.');return;}
+  restSettings=next;el('restDialog').close();
+});
+el('hideRestOverlay').addEventListener('click',()=>{workout.overlayDismissed=true;renderWorkout();el('startSet').focus();});
+el('overlayStartSet').addEventListener('click',()=>{changePhase('set');el('startRest').focus();});
 function renderSetEditors() {
   const container=el('setEditors');
   container.replaceChildren();
@@ -782,7 +1081,7 @@ async function exportWorkoutPdf(share) {
   const session=workout;
   pdfBusy=true;updatePdfButtons();text('exportStatus','Preparing PDF…');
   try {
-    const logo=logoData?el('brandLogo'):null;
+    const logo=el('brandLogo');
     // Reuse the displayed logo to preserve user activation for the share menu.
     if(logo && !(logo.complete && logo.naturalWidth))await logo.decode();
     if(session!==workout)return;
@@ -976,6 +1275,6 @@ el('export').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=exportUrl;a.download=`hrm600-${new Date().toISOString().slice(0,10)}.csv`;a.click();
 });
 if(!navigator.bluetooth) status('Web Bluetooth is unavailable. Open the dashboard in desktop Google Chrome from its local launcher.');
-refreshLogo();renderProfiles();renderWorkout();controls();draw();window.addEventListener('resize',draw);
+refreshLogo();renderProfiles();renderPlanSelectors();renderWorkout();controls();draw();window.addEventListener('resize',draw);
 setInterval(renderWorkout,200);setInterval(draw,1000);
 </script></body></html>
