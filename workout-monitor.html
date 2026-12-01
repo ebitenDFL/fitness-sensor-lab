@@ -80,6 +80,22 @@ const text = (id, value) => {
 const nameFor = {'180d':'Heart rate','180f':'Battery','180a':'Device information'};
 const standardSensorServices = [0x180d,0x180f,0x180a];
 const garminService = '6a4e2800-667b-11e3-949a-0800200c9a66';
+const mobileBluetooth = /Bluefy|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const sensorId = id => mobileBluetooth
+  ? `0000${id.toString(16).padStart(4,'0')}-0000-1000-8000-00805f9b34fb`
+  : id;
+function buildChooserOptions(showAll) {
+  if (mobileBluetooth) {
+    const battery = sensorId(0x180f), heartRate = sensorId(0x180d);
+    return showAll
+      ? {acceptAllDevices:true,optionalServices:[heartRate,battery]}
+      : {filters:[{services:[heartRate]}],optionalServices:[battery]};
+  }
+  return showAll
+    ? {acceptAllDevices:true,optionalServices:standardSensorServices}
+    : {filters:[{namePrefix:'HRM600'},{services:[0x180d]}],optionalServices:[...standardSensorServices,garminService]};
+}
 let device, measurement, batteryLevel, samples = [], beats = [], battery = null;
 let busy = false, exportUrl, lastBeatAt = null, liveBpm = null;
 const phaseNames = {set:'SET', rest:'REST', unmarked:'Unmarked'};
@@ -880,17 +896,18 @@ function meta(label, value) {
 function setBattery(value) { battery = value; text('battery', `${value}%`); }
 function batteryNotification(e) { if (e.target.value.byteLength) setBattery(e.target.value.getUint8(0)); }
 async function loadOptional(server, hr) {
-  const location = await safe(async () => (await (await hr.getCharacteristic(0x2a38)).readValue()).getUint8(0));
+  const location = await safe(async () => (await (await hr.getCharacteristic(sensorId(0x2a38))).readValue()).getUint8(0));
   if (device?.gatt.connected !== true) return;
   text('location', location === null ? 'Not exposed' : (['Other','Chest','Wrist','Finger','Hand','Ear lobe','Foot'][location] ?? `Code ${location}`));
-  batteryLevel = await safe(async () => (await server.getPrimaryService(0x180f)).getCharacteristic(0x2a19));
+  batteryLevel = await safe(async () => (await server.getPrimaryService(sensorId(0x180f))).getCharacteristic(sensorId(0x2a19)));
   if (batteryLevel) {
     const charge = await safe(async () => (await batteryLevel.readValue()).getUint8(0));
     if (charge !== null) setBattery(charge);
     batteryLevel.addEventListener('characteristicvaluechanged', batteryNotification);
-    if (batteryLevel.properties.notify) await safe(() => batteryLevel.startNotifications());
+    if (batteryLevel.properties?.notify) await safe(() => batteryLevel.startNotifications());
   }
   if (battery === null) text('battery','Not exposed');
+  if (mobileBluetooth) return;
   const info = await safe(() => server.getPrimaryService(0x180a));
   if (info) for (const [label,id] of [['Manufacturer',0x2a29],['Model',0x2a24],['Serial number',0x2a25],['Firmware',0x2a26],['Hardware',0x2a27],['Software',0x2a28]]) {
     const value = await safe(async () => new TextDecoder().decode(await (await info.getCharacteristic(id)).readValue()).replace(/\0/g,'').trim());
@@ -912,9 +929,11 @@ async function connect(showAll = false) {
   busy=true; controls();
   let chosen, stage='chooser';
   try {
-    chosen = await navigator.bluetooth.requestDevice(showAll
-      ? {acceptAllDevices:true,optionalServices:standardSensorServices}
-      : {filters:[{namePrefix:'HRM600'},{services:[0x180d]}],optionalServices:[...standardSensorServices,garminService]});
+    chosen = await navigator.bluetooth.requestDevice(buildChooserOptions(showAll));
+    if (!chosen?.gatt) {
+      status('No Bluetooth sensor selected.');
+      return;
+    }
     device?.removeEventListener('gattserverdisconnected',closeConnection);
     device=chosen;
     device.addEventListener('gattserverdisconnected',closeConnection);
@@ -922,8 +941,8 @@ async function connect(showAll = false) {
     stage='connect';
     const server = await device.gatt.connect();
     stage='heart rate service';
-    const hr = await server.getPrimaryService(0x180d);
-    measurement = await hr.getCharacteristic(0x2a37);
+    const hr = await server.getPrimaryService(sensorId(0x180d));
+    measurement = await hr.getCharacteristic(sensorId(0x2a37));
     samples=[];beats=[];battery=null;
     for (const id of ['bpm','rr','battery','contact','energy','location']) text(id,'—');
     text('services','');el('info').replaceChildren();
@@ -940,9 +959,11 @@ async function connect(showAll = false) {
       closeConnection();
       device=null;
     }
-    if (stage==='chooser' && e.name==='NotFoundError') status('No sensor selected. Turn on heart-rate broadcast or try More devices.');
-    else if (stage==='heart rate service' && e.name==='NotFoundError') status(`${chosen.name||'This device'} did not offer standard Bluetooth heart-rate data.`);
-    else status(`Could not open ${stage}: ${e.message}`);
+    const detail = e?.message || (typeof e==='string' ? e : '');
+    if (stage==='chooser' && e?.name==='NotFoundError') status('No sensor selected. Turn on heart-rate broadcast or try More devices.');
+    else if (stage==='chooser') status(`Could not open the Bluetooth device list${detail ? ': '+detail : '. Try reopening this page in Bluefy.'}`);
+    else if (stage==='heart rate service' && e?.name==='NotFoundError') status(`${chosen.name||'This device'} did not offer standard Bluetooth heart-rate data.`);
+    else status(`Could not open ${stage}${detail ? ': '+detail : '. Try reconnecting.'}`);
   } finally {busy=false;controls();}
 }
 el('connect').addEventListener('click',()=>connect());
