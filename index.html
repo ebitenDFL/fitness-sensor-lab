@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#11191c"><title>Fitness Sensor Lab</title><style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#11191c;color:#edf5f1}*{box-sizing:border-box}body{margin:0}main{max-width:480px;margin:auto;padding:24px 18px 48px}header p,.muted,small{color:#9aaba9}header .label{font-size:12px;letter-spacing:2px;color:#b9f77b;font-weight:700}h1{font-size:34px;line-height:1.08;margin:13px 0 8px;letter-spacing:-1px}p{line-height:1.5}section{border:1px solid #344447;background:#1b282b;border-radius:20px;padding:18px;margin:20px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.status{font-size:12px;text-transform:uppercase;color:#c0cecc}.status[data-live=true]{color:#b9f77b}.hero{text-align:center;padding:22px 0 12px}.hero strong{display:block;font-size:90px;line-height:1;color:#b9f77b;font-variant-numeric:tabular-nums;letter-spacing:-5px}.hero span{font-size:12px;color:#a9b9b7;letter-spacing:2px}.hero small{display:block;margin-top:12px}.chart{background:#142023;border-radius:12px;padding:9px;margin:8px 0 14px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metrics div{background:#142023;padding:12px;border-radius:10px;font-size:11px;color:#a9b9b7}.metrics strong{display:block;color:#edf5f1;font-size:22px;margin-top:5px;font-variant-numeric:tabular-nums}button{width:100%;border:0;border-radius:11px;padding:14px;font:600 15px system-ui;background:#b9f77b;color:#142023;min-height:48px;margin-top:9px;cursor:pointer}button.secondary{background:#314144;color:#edf5f1}button:disabled{opacity:.38;cursor:default}.error{color:#ffb5a7;font-size:13px;overflow-wrap:anywhere}.note{font-size:13px;color:#9aaba9}svg{display:block;width:100%;height:auto}</style></head><body><main><header><div class="label">FITNESS SENSOR LAB / WEB V0.2</div><h1>Heart rate<br>connection test</h1><p>Direct Bluetooth. No dongle. No account.</p></header><section><div class="row"><span class="status" id="status">idle</span><small id="device">No sensor selected</small></div><div class="hero"><span>HEART RATE</span><strong id="bpm">—</strong><span>BPM</span><small id="fresh">Waiting for live data</small></div><div class="chart"><svg viewBox="0 0 300 72" role="img" aria-label="Recent heart rate samples"><path d="M0 18H300M0 36H300M0 54H300" stroke="#344447" stroke-dasharray="4 4"/><polyline id="trend" stroke="#b9f77b" stroke-width="2" fill="none"/></svg></div><div class="metrics"><div>LAST RR (MS)<strong id="rr">—</strong></div><div>RR INTERVALS RX<strong id="rrcount">0</strong></div><div>BATTERY<strong id="battery">—</strong></div><div>SKIN CONTACT<strong id="contact">—</strong></div><div>PACKETS RX<strong id="packets">0</strong></div><div>AVERAGE BPM<strong id="average">—</strong></div><div>TIME SINCE FIRST SAMPLE<strong id="elapsed">—</strong></div></div><p class="error" id="error" role="status"></p><button id="connect">Connect sensor</button><button class="secondary" id="reconnect">Reconnect</button><button class="secondary" id="disconnect">Disconnect</button><button class="secondary" id="export">Export CSV</button></section><p class="note">Forerunner: enable heart rate broadcast. HRM 600: wear the strap and enable open mode. Open this HTTPS page in Bluefy on iPhone/iPad. Keep the page visible and the screen awake. RR and battery may not be transmitted. Data is held in memory only; export before starting another connection or closing the page. No clinical interpretation or server uploads.</p></main><script>
+function decodeHeartRate(value) {
+    let pos = 0;
+    const byte = () => { if (pos >= value.byteLength)
+        throw new Error('Truncated HR measurement'); return value.getUint8(pos++); };
+    const word = () => { if (pos + 2 > value.byteLength)
+        throw new Error('Truncated HR measurement'); const n = value.getUint16(pos, true); pos += 2; return n; };
+    const flags = byte();
+    const bpm = flags & 1 ? word() : byte();
+    const contact = flags & 4 ? Boolean(flags & 2) : null;
+    const energyKj = flags & 8 ? word() : null;
+    const rrMs = [];
+    if (flags & 16) {
+        if (pos === value.byteLength)
+            throw new Error('Missing RR intervals');
+        while (pos < value.byteLength)
+            rrMs.push(word() * 1000 / 1024);
+    }
+    if (pos !== value.byteLength)
+        throw new Error('Unexpected trailing bytes');
+    return { bpm, rrMs, contact, energyKj };
+}
+
+
+const initial = () => ({ status: 'idle', device: null, sample: null, batteryPercent: null, error: null, packetError: null, received: 0 });
+const message = (e) => e instanceof Error ? e.message : String(e);
+class FitnessSensorManager {
+    transport;
+    state = initial();
+    listeners = new Set();
+    samples = new Set();
+    epoch = 0;
+    busy = false;
+    lastDevice = null;
+    constructor(transport) {
+        this.transport = transport;
+    }
+    getSnapshot = () => this.state;
+    subscribe = (fn) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
+    onSample = (fn) => { this.samples.add(fn); return () => { this.samples.delete(fn); }; };
+    update(patch) { this.state = { ...this.state, ...patch }; for (const fn of this.listeners) {
+        try {
+            fn();
+        }
+        catch (e) {
+            console.error('Sensor observer', e);
+        }
+    } }
+    connect = () => this.open(false);
+    reconnect = () => this.open(true);
+    async open(reuse) {
+        if (this.busy || this.state.status === 'connected')
+            return;
+        if (reuse && !this.lastDevice)
+            return;
+        this.busy = true;
+        const token = ++this.epoch;
+        let device = null;
+        let attempted = false;
+        this.update({ ...initial(), status: 'connecting' });
+        try {
+            // On web, the chooser must be opened in the user-initiated call path.
+            await this.transport.initialize();
+            device = reuse ? this.lastDevice : await this.transport.requestDevice();
+            this.lastDevice = device;
+            this.update({ device });
+            attempted = true;
+            const id = device.deviceId;
+            await this.transport.connect(id, () => {
+                if (token !== this.epoch)
+                    return;
+                ++this.epoch;
+                this.update({ status: 'disconnected', sample: null, batteryPercent: null, error: null });
+            });
+            if (token !== this.epoch)
+                throw new Error('Connection lost');
+            await this.transport.subscribe(id, value => {
+                if (token !== this.epoch)
+                    return;
+                let sample;
+                try {
+                    sample = { ...decodeHeartRate(value), timestamp: new Date().toISOString(), deviceId: id, protocol: 'ble', source: 'live' };
+                }
+                catch (e) {
+                    this.update({ packetError: message(e) });
+                    return;
+                }
+                this.update({ sample, received: this.state.received + 1, packetError: null });
+                for (const fn of this.samples) {
+                    try {
+                        fn(sample);
+                    }
+                    catch (e) {
+                        console.error('Sample observer', e);
+                    }
+                }
+            });
+            if (token !== this.epoch)
+                throw new Error('Connection lost');
+            this.update({ status: 'connected' });
+            try {
+                const batteryPercent = await this.transport.readBattery(id);
+                if (token === this.epoch)
+                    this.update({ batteryPercent });
+            }
+            catch { /* optional characteristic */ }
+        }
+        catch (e) {
+            if (token === this.epoch) {
+                ++this.epoch;
+                this.update({ status: 'error', sample: null, batteryPercent: null, error: message(e) });
+            }
+            if (attempted && device) {
+                try {
+                    await this.transport.unsubscribe(device.deviceId);
+                }
+                catch { }
+                try {
+                    await this.transport.disconnect(device.deviceId);
+                }
+                catch { }
+            }
+        }
+        finally {
+            this.busy = false;
+            this.update({});
+        }
+    }
+    async disconnect() {
+        if (this.busy || this.state.status !== 'connected')
+            return;
+        this.busy = true;
+        ++this.epoch;
+        const id = this.state.device.deviceId;
+        this.update({ status: 'disconnecting', sample: null, batteryPercent: null });
+        try {
+            try {
+                await this.transport.unsubscribe(id);
+            }
+            catch { }
+            await this.transport.disconnect(id);
+            this.update({ status: 'disconnected', error: null });
+        }
+        catch (e) {
+            this.update({ status: 'error', error: message(e) });
+        }
+        finally {
+            this.busy = false;
+            this.update({});
+        }
+    }
+    get isBusy() { return this.busy; }
+}
+
+const HR_SERVICE = '0000180d-0000-1000-8000-00805f9b34fb';
+const HR_MEASUREMENT = '00002a37-0000-1000-8000-00805f9b34fb';
+const BATTERY_SERVICE = '0000180f-0000-1000-8000-00805f9b34fb';
+const BATTERY_LEVEL = '00002a19-0000-1000-8000-00805f9b34fb';
+class WebBluetoothTransport {
+  constructor(bluetooth=globalThis.navigator?.bluetooth) { this.bluetooth=bluetooth; this.devices=new Map(); this.links=new Map(); }
+  async initialize() { if (!this.bluetooth) throw new Error('Open this page in Bluefy on iPhone/iPad, or Chrome/Edge on desktop.'); }
+  async requestDevice() {
+    const device=await this.bluetooth.requestDevice({filters:[{services:[HR_SERVICE]}],optionalServices:[BATTERY_SERVICE]});
+    if (!device.gatt) throw new Error('Selected device does not expose GATT.');
+    this.devices.set(device.id,device); return {deviceId:device.id,name:device.name};
+  }
+  async connect(id,onDisconnect) {
+    const d=this.devices.get(id); if(!d)throw new Error('Select a sensor first.');
+    if(this.links.has(id)) await this.disconnect(id);
+    const link={device:d,server:null,characteristic:null,onValue:null,onDisconnect:()=>{this.detach(id,link);onDisconnect();}};
+    this.links.set(id,link); d.addEventListener('gattserverdisconnected',link.onDisconnect);
+    try {link.server=await d.gatt.connect(); if(this.links.get(id)!==link)throw new Error('Connection lost');}
+    catch(e){this.detach(id,link);throw e;}
+  }
+  async subscribe(id,onValue) {
+    const l=this.links.get(id); if(!l?.server)throw new Error('Not connected.');
+    const service=await l.server.getPrimaryService(HR_SERVICE);
+    l.characteristic=await service.getCharacteristic(HR_MEASUREMENT);
+    if(this.links.get(id)!==l)throw new Error('Connection lost');
+    l.onValue=e=>{const value=e.target?.value;if(value instanceof DataView)onValue(value);};
+    l.characteristic.addEventListener('characteristicvaluechanged',l.onValue);
+    try {await l.characteristic.startNotifications();}catch(e){l.characteristic.removeEventListener('characteristicvaluechanged',l.onValue);throw e;}
+  }
+  async unsubscribe(id) { const l=this.links.get(id); if(!l?.characteristic)return; if(l.onValue)l.characteristic.removeEventListener('characteristicvaluechanged',l.onValue); if(l.device.gatt.connected)await l.characteristic.stopNotifications(); }
+  detach(id,l) { if(l.characteristic&&l.onValue)l.characteristic.removeEventListener('characteristicvaluechanged',l.onValue); l.device.removeEventListener('gattserverdisconnected',l.onDisconnect); if(this.links.get(id)===l)this.links.delete(id); }
+  async disconnect(id) { const l=this.links.get(id); if(l)this.detach(id,l); const d=this.devices.get(id); if(d?.gatt?.connected)d.gatt.disconnect(); }
+  async readBattery(id) { try {const l=this.links.get(id);if(!l?.server)return null;const s=await l.server.getPrimaryService(BATTERY_SERVICE);const c=await s.getCharacteristic(BATTERY_LEVEL);const v=(await c.readValue()).getUint8(0);return v<=100?v:null;}catch{return null;} }
+}
+
+
+
+const manager=new FitnessSensorManager(new WebBluetoothTransport());
+const $=id=>document.getElementById(id); const now=()=>Date.now();
+let history=[],lastDevice=false,rrTotal=0,sessionStart=null;
+const available=Boolean(navigator.bluetooth?.requestDevice);
+manager.onSample(s=>{if(s.contact===false||s.bpm===0)return;history.push(s);rrTotal+=s.rrMs.length;if(history.length>36000)history.shift();if(sessionStart===null)sessionStart=now();});
+function draw(){const s=manager.getSnapshot(),sample=s.status==='connected'&&s.sample&&now()-Date.parse(s.sample.timestamp)<5000?s.sample:null,live=sample&&sample.contact!==false&&sample.bpm>0?sample:null;
+ $('status').textContent=s.status; $('status').dataset.live=Boolean(live);$('bpm').textContent=live?.bpm??'—';$('fresh').textContent=live?'Live BLE measurement':sample?.contact===false?'No skin contact':s.status==='connected'?'Waiting for fresh data':'Not receiving data';$('rr').textContent=live?.rrMs.length?Math.round(live.rrMs.at(-1)):'—';$('rrcount').textContent=rrTotal;$('battery').textContent=s.batteryPercent===null?'—':`${s.batteryPercent}%`;$('contact').textContent=sample?.contact==null?'—':sample.contact?'Yes':'No';$('packets').textContent=s.received;$('device').textContent=s.device?.name||'No named device selected';$('error').textContent=!available?'Bluetooth unavailable. Open the HTTPS page in Bluefy on iPhone/iPad or Chrome/Edge on desktop.':!window.isSecureContext?'HTTPS is recommended for Bluetooth access.':s.error||s.packetError||'';
+ if(s.device)lastDevice=true;const busy=manager.isBusy;$('connect').disabled=!available||busy||s.status==='connected';$('reconnect').disabled=!available||!lastDevice||busy||s.status==='connected';$('disconnect').disabled=busy||s.status!=='connected';$('export').disabled=!history.length;
+ const v=history.slice(-60).map(x=>x.bpm),lo=Math.min(50,...v)-5,hi=Math.max(110,...v)+5;$('trend').setAttribute('points',v.map((n,i)=>`${i*300/Math.max(1,v.length-1)},${68-(n-lo)/(hi-lo)*64}`).join(' '));$('average').textContent=history.length?Math.round(history.reduce((a,x)=>a+x.bpm,0)/history.length):'—';$('elapsed').textContent=sessionStart===null?'—':Math.floor((now()-sessionStart)/1000)+' s';}
+function reset(){history=[];rrTotal=0;sessionStart=null;}
+$('connect').onclick=()=>{reset();void manager.connect();};$('reconnect').onclick=()=>{reset();void manager.reconnect();};$('disconnect').onclick=()=>void manager.disconnect();
+$('export').onclick=()=>{const lines=['timestamp,heart_rate_bpm,rr_intervals_ms,contact',...history.map(x=>`${x.timestamp},${x.bpm},${x.rrMs.map(n=>n.toFixed(3)).join(';')},${x.contact??''}`)];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='fitness-heart-rate.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};
+manager.subscribe(draw);setInterval(draw,1000);draw();
+
+</script></body></html>
