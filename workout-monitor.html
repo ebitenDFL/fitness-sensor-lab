@@ -52,6 +52,8 @@
 <p id="exportIntro" class="export-intro">End a session to name its sets and download the report.</p>
 <div id="setEditors"></div>
 <div class="actions report-actions"><button id="graphExport" disabled>Download graph (PNG)</button><button id="workoutCsv" disabled>Export CSV</button><button id="pdfExport" class="primary" disabled>Download PDF</button><button id="pdfShare" type="button" disabled>Share PDF to WhatsApp</button></div>
+<div class="actions"><button id="saveLoads" type="button" disabled>Save exercise loads online</button></div>
+<small id="loadStatus" role="status"></small>
 <small id="exportStatus" role="status" class="support-note"></small>
 </section>
 <details id="sessionReport" hidden><summary>Session graph</summary><canvas id="workoutGraph" class="chart" style="height:280px" role="img" aria-label="Session heart-rate chart with set and rest intervals"></canvas></details>
@@ -77,7 +79,7 @@
 <p id="cloudHelp">Sign in with an account created for your Supabase project.</p>
 <p id="cloudMessage" role="status"></p>
 <div class="actions"><button id="closeCloud" type="button">Close</button><button id="cloudSignIn" class="primary">Sign in</button>
-<button id="cloudImport" type="button" hidden>Import this device’s profiles</button><button id="cloudSignOut" type="button" hidden>Sign out</button></div></form>
+<button id="cloudImport" type="button" hidden>Save this device’s profiles and plans online</button><button id="cloudSignOut" type="button" hidden>Sign out</button></div></form>
 </dialog>
 <dialog id="exerciseDialog" aria-labelledby="exerciseTitle"><form id="exerciseForm">
 <h2 id="exerciseTitle">Exercise library</h2>
@@ -147,7 +149,7 @@ try {
 const activeProfile = () => profiles.find(p => p.id === selectedProfileId) || null;
 function newWorkout(started = null, profile = null) {
   return {started, startedAt:started===null?null:Date.now(), ended:null, endedAt:null, phase:null, phaseStart:0, intervals:[], profile, points:[], setDetails:{},
-    plan:null, setNumber:0, overlayDismissed:false,
+    plan:null, setNumber:0, overlayDismissed:false, loadSessionId:null,
     min:Infinity, max:-Infinity, sum:0, energyKj:0, coverageMs:0};
 }
 let workout = newWorkout();
@@ -207,6 +209,7 @@ function endWorkout(now=performance.now()) {
   workout.intervals=accumulateIntervals(now);
   workout.ended=now;
   workout.endedAt=Date.now();
+  text('loadStatus',cloudSession?'Enter your actual loads above, then save them to FitLab.':'Sign in to Online profiles to save exercise loads.');
   renderSetEditors();
   renderWorkout(now);
   el('sessionReport').open=true;
@@ -320,11 +323,12 @@ function renderWorkout(now=performance.now()) {
   el('endWorkout').disabled=!active;
   el('graphExport').disabled=!finished;
   el('workoutCsv').disabled=!finished;
+  el('saveLoads').disabled=!finished || !cloudSession || savingLoads;
   updatePdfButtons(finished);
   el('sessionReport').hidden=!finished;
   el('profileSelect').disabled=active;
   el('editProfile').disabled=active;
-  el('openCloud').disabled=active;
+  el('openCloud').disabled=active || savingLoads;
   const isFresh=lastBeatAt!==null && now-lastBeatAt<=5000;
   text('bpm',isFresh?liveBpm:'—');
   deviceZone(profile,isFresh?liveBpm:null);
@@ -391,7 +395,10 @@ el('profileForm').addEventListener('submit',async event=>{
 const cloudUrl='https://gcfbtrewueuqonikswwa.supabase.co';
 const cloudPublishableKey='sb_publishable_WJ3zddzeA2shhOebqJk7yw_mhfXWYWZ';
 const cloudTable='/rest/v1/workout_monitor_profiles';
+const plansTable='/rest/v1/workout_monitor_plans';
+const loadsTable='/rest/v1/workout_monitor_load_sessions';
 let cloudSession=null, deviceProfiles=null, cloudBusy=false;
+let devicePlans=null, loadHistory=new Map(), savingLoads=false;
 async function cloudRequest(path,{method='GET',body,token,prefer}={}) {
   const headers={apikey:cloudPublishableKey};
   if (body!==undefined) headers['Content-Type']='application/json';
@@ -435,8 +442,58 @@ async function upsertCloudProfiles(items,importing=false) {
   const body=items.map(({id,name,age,height,weight,equation,maxHr})=>({profile_id:id,profile:{name,age,height,weight,equation,maxHr}}));
   await cloudRequest(cloudTable+'?on_conflict=owner_id,profile_id',{
     method:'POST',token:await onlineToken(),body,
-    prefer:importing?'resolution=ignore-duplicates':'resolution=merge-duplicates'
+    prefer:importing?'resolution=ignore-duplicates,missing=default':'resolution=merge-duplicates,missing=default'
   });
+}
+async function readCloudPlans(token) {
+  const result=await cloudRequest(plansTable+'?select=plan_id,plan',{token});
+  if(!Array.isArray(result))throw Error('FitLab returned an invalid workout plan list.');
+  return result.filter(row=>typeof row.plan?.name==='string' && Array.isArray(row.plan.rows))
+    .map(row=>({...row.plan,id:row.plan_id}));
+}
+function cloudPlanDoc(plan) {
+  return {plan_id:plan.id,plan:{name:plan.name,rows:plan.rows.map(row=>({repeat:row.repeat,
+    exerciseNames:row.exerciseIds.map(id=>exercises.find(e=>e.id===id)?.name),
+    exerciseKinds:row.exerciseIds.map(id=>exercises.find(e=>e.id===id)?.kind)}))}};
+}
+function applyCloudPlans(docs) {
+  const ids=new Map(exercises.map(e=>[exerciseNameKey(e.name),e.id]));
+  const additional=[];
+  const byName=(name,kind)=>{
+    if(typeof name!=='string' || !name.trim())return '';
+    const key=exerciseNameKey(name);
+    if(!ids.has(key)) {
+      const id='synced-'+key;
+      ids.set(key,id);
+      additional.push({id,name,kind:Object.hasOwn(kinds,kind)?kind:'strength'});
+    }
+    return ids.get(key);
+  };
+  const next=docs.map(plan=>({id:plan.id,name:plan.name,
+    rows:plan.rows.filter(row=>Number.isInteger(row.repeat) && row.repeat>=1 && row.repeat<=30 && Array.isArray(row.exerciseNames))
+      .map(row=>({repeat:row.repeat,exerciseIds:row.exerciseNames.slice(0,3).map((name,i)=>byName(name,row.exerciseKinds?.[i])).filter(Boolean)}))
+      .filter(row=>row.exerciseIds.length)})).filter(plan=>plan.rows.length);
+  if(additional.length){
+    exercises=[...exercises,...additional].sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  persistPlans(next.sort((a,b)=>a.name.localeCompare(b.name)),next.some(p=>p.id===selectedPlanId)?selectedPlanId:'');
+}
+async function upsertCloudPlans(items,importing=false) {
+  if(!items.length)return;
+  await cloudRequest(plansTable+'?on_conflict=owner_id,plan_id',{
+    method:'POST',token:await onlineToken(),body:items.map(cloudPlanDoc),
+    prefer:importing?'resolution=ignore-duplicates,missing=default':'resolution=merge-duplicates,missing=default'
+  });
+}
+async function readCloudLoadHistory(token) {
+  const result=await cloudRequest('/rest/v1/rpc/workout_monitor_load_history',{method:'POST',token,body:{}});
+  if(!Array.isArray(result))throw Error('FitLab returned invalid exercise history.');
+  return new Map(result.map(row=>[row.exercise_key,row]));
+}
+function loadHistoryText(name) {
+  const data=loadHistory.get(exerciseNameKey(name));
+  if(!data)return '';
+  return `Highest: ${data.highest} kg · Last ${data.recent.length}: ${data.recent.map(item=>item.kg+' kg').join(', ')}`;
 }
 function renderCloud() {
   const signedIn=Boolean(cloudSession);
@@ -444,7 +501,7 @@ function renderCloud() {
   el('cloudEmail').disabled=el('cloudPassword').disabled=signedIn || cloudBusy;
   el('cloudSignIn').hidden=signedIn;
   el('cloudSignOut').hidden=!signedIn;
-  el('cloudImport').hidden=!signedIn || !deviceProfiles?.profiles.length;
+  el('cloudImport').hidden=!signedIn || (!deviceProfiles?.profiles.length && !devicePlans?.plans.length);
   for(const id of ['cloudSignIn','cloudSignOut','cloudImport','closeCloud'])el(id).disabled=cloudBusy;
   text('cloudHelp',signedIn?'You’re using online profiles. Sign out to switch back to profiles stored on this device.':
     'Sign in with your FitLab app account. Profiles stay local until you choose to import them.');
@@ -463,22 +520,31 @@ el('cloudForm').addEventListener('submit',async event=>{
   cloudBusy=true;renderCloud();text('cloudMessage','Signing in…');
   try {
     const login=await cloudRequest('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
-    const nextSession=onlineSession(login), nextProfiles=await readCloudProfiles(nextSession.token);
+    const nextSession=onlineSession(login);
+    const [nextProfiles,nextPlans,nextHistory]=await Promise.all([
+      readCloudProfiles(nextSession.token),readCloudPlans(nextSession.token),readCloudLoadHistory(nextSession.token)
+    ]);
     deviceProfiles={profiles,selected:selectedProfileId};
+    devicePlans={plans,selected:selectedPlanId,exercises};
     cloudSession=nextSession;
+    loadHistory=nextHistory;applyCloudPlans(nextPlans);
     saveProfiles(nextProfiles,nextProfiles[0]?.id || '');
-    text('cloudMessage',`Signed in. ${nextProfiles.length} online profiles loaded.`);
+    renderSetEditors();
+    text('cloudMessage',`Signed in. ${nextProfiles.length} online profiles and ${nextPlans.length} plans loaded.`);
   } catch(error){text('cloudMessage',error.message || 'Could not sign in to FitLab.');}
   finally {el('cloudPassword').value='';cloudBusy=false;renderCloud();}
 });
 el('cloudImport').addEventListener('click',async()=>{
-  if(cloudBusy || !cloudSession || !deviceProfiles?.profiles.length || sessionActive())return;
-  cloudBusy=true;renderCloud();text('cloudMessage','Copying profiles to FitLab…');
+  if(cloudBusy || !cloudSession || sessionActive())return;
+  cloudBusy=true;renderCloud();text('cloudMessage','Copying profiles and plans to FitLab…');
   try {
     await upsertCloudProfiles(deviceProfiles.profiles,true);
-    const next=await readCloudProfiles(await onlineToken());
+    await upsertCloudPlans(devicePlans.plans,true);
+    const token=await onlineToken();
+    const [next,nextPlans]=await Promise.all([readCloudProfiles(token),readCloudPlans(token)]);
+    applyCloudPlans(nextPlans);
     saveProfiles(next,next.some(p=>p.id===selectedProfileId)?selectedProfileId:next[0]?.id || '');
-    text('cloudMessage','Profiles copied. Existing online profiles were kept.');
+    text('cloudMessage','Profiles and plans copied. Existing online entries were kept.');
   } catch(error){text('cloudMessage',error.message || 'Could not import profiles.');}
   finally {cloudBusy=false;renderCloud();}
 });
@@ -487,6 +553,8 @@ el('cloudSignOut').addEventListener('click',()=>{
   const token=cloudSession.token;
   cloudSession=null;
   profiles=deviceProfiles.profiles;selectedProfileId=deviceProfiles.selected;deviceProfiles=null;
+  plans=devicePlans.plans;selectedPlanId=devicePlans.selected;exercises=devicePlans.exercises;devicePlans=null;
+  loadHistory.clear();renderPlanSelectors();renderSetEditors();
   renderProfiles();renderWorkout();renderCloud();
   void cloudRequest('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
   text('cloudMessage','Signed out. Profiles on this device are active.');
@@ -580,7 +648,8 @@ function renderExerciseList() {
   list.replaceChildren();
   for (const exercise of exercises) {
     const item=document.createElement('li'), label=document.createElement('span'), edit=document.createElement('button');
-    label.textContent=`${exercise.name} · ${kinds[exercise.kind]}`;
+    const history=loadHistoryText(exercise.name);
+    label.textContent=`${exercise.name} · ${kinds[exercise.kind]}${history?' · '+history:''}`;
     edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>{editExercise(exercise);el('exerciseName').focus();});
     item.append(label,edit);list.append(item);
   }
@@ -600,7 +669,7 @@ el('exerciseForm').addEventListener('submit',event=>{
   }
   const updated={id:exerciseEdit||crypto.randomUUID(),name,kind};
   const next=(exerciseEdit?exercises.map(x=>x.id===exerciseEdit?updated:x):[...exercises,updated]).sort((a,b)=>a.name.localeCompare(b.name));
-  try {localStorage.setItem(exerciseKey,JSON.stringify(next));}
+  try {if(!cloudSession)localStorage.setItem(exerciseKey,JSON.stringify(next));}
   catch {text('exerciseMessage','Chrome could not save the exercise.');return;}
   exercises=next;renderExerciseList();renderSetEditors();editExercise();text('exerciseMessage','Exercise saved.');
 });
@@ -618,7 +687,7 @@ let restSettings={seconds:Number.isInteger(savedRest.seconds) && savedRest.secon
   overlay:savedRest.overlay===true,autoStart:savedRest.autoStart===true};
 let editingPlanId='', draftRows=[];
 function persistPlans(next,selected) {
-  try {localStorage.setItem(workoutPlansKey,JSON.stringify({plans:next,selected}));} catch {return false;}
+  try {if(!cloudSession)localStorage.setItem(workoutPlansKey,JSON.stringify({plans:next,selected}));} catch {return false;}
   plans=next;selectedPlanId=selected;
   renderPlanSelectors();
   return true;
@@ -689,7 +758,7 @@ el('addPlanRow').addEventListener('click',()=>{
   if(draftRows.length>=60){text('planMessage','A plan can have up to 60 steps.');return;}
   draftRows.push({repeat:1,exerciseIds:['']});renderPlanRows();
 });
-el('planForm').addEventListener('submit',event=>{
+el('planForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const name=el('planName').value.trim();
   if(!name){text('planMessage','Enter a plan name.');return;}
@@ -699,6 +768,15 @@ el('planForm').addEventListener('submit',event=>{
     text('planMessage','Choose different exercises within each superset.');return;
   }
   const plan={id,name,rows};
+  if(cloudSession){
+    const submit=event.submitter || el('planForm').querySelector('button.primary');
+    if(submit.disabled)return;
+    submit.disabled=el('closePlans').disabled=true;
+    text('planMessage','Saving plan online…');
+    try{await upsertCloudPlans([plan]);}
+    catch(error){text('planMessage',error.message);return;}
+    finally{submit.disabled=el('closePlans').disabled=false;}
+  }
   if(!persistPlans([...plans.filter(item=>item.id!==id),plan].sort((a,b)=>a.name.localeCompare(b.name)),id)){
     text('planMessage','This browser could not save the plan.');return;
   }
@@ -745,8 +823,14 @@ function renderSetEditors() {
         choice.add(new Option('Unassigned',''));
         for (const exercise of exercises) choice.add(new Option(exercise.name,exercise.id));
         choice.value=detail.exerciseId||'';
-        choice.addEventListener('change',()=>{detail.exerciseId=choice.value;});
+        let loadHint;
+        const refreshLoadHint=()=>{
+          if(loadHint)loadHint.textContent=loadHistoryText(exercises.find(item=>item.id===choice.value)?.name || '');
+        };
+        choice.addEventListener('change',()=>{detail.exerciseId=choice.value;refreshLoadHint();});
+        loadHint=document.createElement('small');loadHint.style.color='var(--muted)';refreshLoadHint();
         exerciseLabel.append(choice);row.append(exerciseLabel);
+        exerciseLabel.append(loadHint);
         for (const [key,title,max,step] of [['reps','Reps',999,'1'],['load','Load (kg)',2000,'0.1']]) {
           const label=document.createElement('label'), input=document.createElement('input');
           label.textContent=title;input.type='number';input.min='0';input.max=String(max);input.step=step;
@@ -775,6 +859,36 @@ function renderSetEditors() {
     renderEntries();
   }
 }
+el('plansDialog').addEventListener('cancel',event=>{if(el('closePlans').disabled)event.preventDefault();});
+el('saveLoads').addEventListener('click',async()=>{
+  if(!cloudSession || workout.ended===null || savingLoads)return;
+  const session=workout;
+  const entries=session.intervals.filter(set=>set.phase==='set').flatMap(set=>
+    (session.setDetails[set.start] || []).flatMap(detail=>{
+      const exercise=exercises.find(item=>item.id===detail.exerciseId);
+      return exercise && Number.isFinite(detail.load) && detail.load>=0
+        ? [{key:exerciseNameKey(exercise.name),name:exercise.name,kg:detail.load,reps:detail.reps??null,
+          at:new Date(session.startedAt+set.start).toISOString()}]
+        : [];
+    }));
+  if(!entries.length && !session.loadSessionId){
+    text('loadStatus','Choose an exercise and enter a load for at least one set.');return;
+  }
+  session.loadSessionId ||= crypto.randomUUID();
+  savingLoads=true;renderWorkout();text('loadStatus','Saving loads to FitLab…');
+  try{
+    const token=await onlineToken();
+    await cloudRequest(loadsTable+'?on_conflict=owner_id,session_id',{method:'POST',token,
+      prefer:'resolution=merge-duplicates,missing=default',
+      body:[{session_id:session.loadSessionId,ordering_time:new Date(session.startedAt).toISOString(),entries}]});
+    loadHistory=await readCloudLoadHistory(token);
+    if(session===workout) {
+      renderSetEditors();
+      text('loadStatus',entries.length?`${entries.length} exercise loads saved.`:'Saved. This session has no exercise loads.');
+    }
+  }catch(error){if(session===workout)text('loadStatus',error.message || 'Could not save exercise loads.');}
+  finally{savingLoads=false;renderWorkout();}
+});
 function assignedExercises(session,start,library) {
   return (session.setDetails[start]||[])
     .filter(entry=>entry.exerciseId || entry.load!=null || entry.reps!=null)
