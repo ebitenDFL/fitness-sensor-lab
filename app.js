@@ -1,0 +1,15 @@
+import {FitnessSensorManager} from './manager.js';
+import {WebBluetoothTransport} from './web-transport.js';
+const manager=new FitnessSensorManager(new WebBluetoothTransport());
+const $=id=>document.getElementById(id); const now=()=>Date.now();
+let history=[],lastDevice=false,rrTotal=0,sessionStart=null;
+const available=Boolean(navigator.bluetooth?.requestDevice);
+manager.onSample(s=>{if(s.contact===false||s.bpm===0)return;history.push(s);rrTotal+=s.rrMs.length;if(history.length>36000)history.shift();if(sessionStart===null)sessionStart=now();});
+function draw(){const s=manager.getSnapshot(),sample=s.status==='connected'&&s.sample&&now()-Date.parse(s.sample.timestamp)<5000?s.sample:null,live=sample&&sample.contact!==false&&sample.bpm>0?sample:null;
+ $('status').textContent=s.status; $('status').dataset.live=Boolean(live);$('bpm').textContent=live?.bpm??'—';$('fresh').textContent=live?'Live BLE measurement':sample?.contact===false?'No skin contact':s.status==='connected'?'Waiting for fresh data':'Not receiving data';$('rr').textContent=live?.rrMs.length?Math.round(live.rrMs.at(-1)):'—';$('rrcount').textContent=rrTotal;$('battery').textContent=s.batteryPercent===null?'—':`${s.batteryPercent}%`;$('contact').textContent=sample?.contact==null?'—':sample.contact?'Yes':'No';$('packets').textContent=s.received;$('device').textContent=s.device?.name||'No named device selected';$('error').textContent=!available?'Bluetooth unavailable. Open the HTTPS page in Bluefy on iPhone/iPad or Chrome/Edge on desktop.':!window.isSecureContext?'HTTPS is recommended for Bluetooth access.':s.error||s.packetError||'';
+ if(s.device)lastDevice=true;const busy=manager.isBusy;$('connect').disabled=!available||busy||s.status==='connected';$('reconnect').disabled=!available||!lastDevice||busy||s.status==='connected';$('disconnect').disabled=busy||s.status!=='connected';$('export').disabled=!history.length;
+ const v=history.slice(-60).map(x=>x.bpm),lo=Math.min(50,...v)-5,hi=Math.max(110,...v)+5;$('trend').setAttribute('points',v.map((n,i)=>`${i*300/Math.max(1,v.length-1)},${68-(n-lo)/(hi-lo)*64}`).join(' '));$('average').textContent=history.length?Math.round(history.reduce((a,x)=>a+x.bpm,0)/history.length):'—';$('elapsed').textContent=sessionStart===null?'—':Math.floor((now()-sessionStart)/1000)+' s';}
+function reset(){history=[];rrTotal=0;sessionStart=null;}
+$('connect').onclick=()=>{reset();void manager.connect();};$('reconnect').onclick=()=>{reset();void manager.reconnect();};$('disconnect').onclick=()=>void manager.disconnect();
+$('export').onclick=()=>{const lines=['timestamp,heart_rate_bpm,rr_intervals_ms,contact',...history.map(x=>`${x.timestamp},${x.bpm},${x.rrMs.map(n=>n.toFixed(3)).join(';')},${x.contact??''}`)];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='fitness-heart-rate.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};
+manager.subscribe(draw);setInterval(draw,1000);draw();
