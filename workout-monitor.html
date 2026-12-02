@@ -15,12 +15,11 @@
 <div id="status" class="status" role="status">Wake your sensor or turn on heart-rate broadcast, then connect.</div>
 <section class="training" aria-label="Live workout">
 <article class="card"><h2>Heart rate</h2><div><span id="bpm" class="number">—</span><span class="unit">bpm</span></div><div><div id="liveZone" class="zone-tag"></div><small id="range">Session min / avg / max</small></div></article>
-<article class="card"><h2 id="phase" aria-live="polite">Ready</h2><strong id="phaseTime" class="clock">00:00</strong><small id="phaseHint">Press SET to start</small></article>
+<article class="card"><h2 id="phase" aria-live="polite">Ready</h2><strong id="phaseTime" class="clock">00:00</strong><small id="phaseHint">Press SET to start</small><p class="plan-context" id="planContext" hidden></p></article>
 </section>
 <div class="actions workout"><button class="primary" id="startSet" aria-pressed="false">SET</button><button class="rest-button" id="startRest" aria-pressed="false" disabled>REST</button><button id="resetWorkout">RESET</button><button class="end-button" id="endWorkout" disabled>END SESSION</button></div>
 <section class="card plan-control" aria-label="Workout plan">
 <div class="actions"><label>Workout plan <select id="workoutPlan"></select></label><button id="openPlans" type="button">Edit plans</button><button id="openPublicPlans" type="button">Public workout library</button><button id="openRestSettings" type="button">Rest settings</button></div>
-<p class="plan-context" id="planContext" hidden></p>
 </section>
 <dialog id="plansDialog" aria-labelledby="plansHeading">
 <form id="planForm"><div class="bar"><h2 id="plansHeading">Workout plans</h2><button id="newPlan" type="button">New plan</button></div>
@@ -36,16 +35,19 @@
 <p id="publicPlanStatus" role="status"></p>
 <div id="publicPlanList"></div>
 <div class="actions"><button type="button" id="morePublicPlans" hidden>Load more plans</button></div>
+<details id="publicTrainingDetails"><summary>Shared profiles and workout history</summary><p id="publicTrainingStatus" role="status"></p><div id="publicTrainingList"></div></details>
 </dialog>
 <dialog id="restDialog" aria-labelledby="restHeading">
 <form id="restForm" class="rest-options"><h2 id="restHeading">Rest settings</h2>
 <label>Ideal rest (seconds) <input id="restSeconds" type="number" min="10" max="1800" step="1" required></label>
 <label><input id="restOverlayEnabled" type="checkbox"> Full-screen countdown in the last 10 seconds</label>
+<label><input id="restBeepsEnabled" type="checkbox"> Beep in the last 5 seconds of rest</label>
 <label><input id="autoStartSet" type="checkbox"> Start the next set automatically when rest ends</label>
 <div class="actions"><button id="closeRestSettings" type="button">Cancel</button><button class="primary">Save rest settings</button></div>
 <p id="restSettingsMessage" role="status"></p></form></dialog>
 <div id="restOverlay" class="rest-overlay" role="region" aria-label="Rest countdown" hidden>
 <h2>Rest ends in</h2><strong id="restOverlayTime">10</strong>
+<p id="overlayPlanContext" style="color:#eee" hidden></p>
 <div class="actions"><button id="hideRestOverlay" type="button">Hide countdown</button><button id="overlayStartSet" type="button">Start set now</button></div>
 </div>
 <section class="summary-strip" aria-label="Session totals">
@@ -158,7 +160,7 @@ try {
 const activeProfile = () => profiles.find(p => p.id === selectedProfileId) || null;
 function newWorkout(started = null, profile = null) {
   return {started, startedAt:started===null?null:Date.now(), ended:null, endedAt:null, phase:null, phaseStart:0, intervals:[], profile, points:[], setDetails:{},
-    plan:null, setNumber:0, overlayDismissed:false, loadSessionId:null,
+    plan:null, setNumber:0, overlayDismissed:false, lastRestBeep:null, loadSessionId:null,
     min:Infinity, max:-Infinity, sum:0, energyKj:0, coverageMs:0};
 }
 let workout = newWorkout();
@@ -198,6 +200,7 @@ function changePhase(phase, now=performance.now()) {
   workout.phase=phase;
   workout.phaseStart=elapsed(now);
   workout.overlayDismissed=false;
+  workout.lastRestBeep=null;
   if (phase==='set') {
     const exerciseIds=workout.plan?.sets[workout.setNumber];
     workout.setNumber++;
@@ -286,6 +289,32 @@ function recordWorkout(reading, at, now) {
   workout.min=Math.min(workout.min,point.bpm);
   workout.max=Math.max(workout.max,point.bpm);
 }
+let restAudio=null;
+function unlockRestAudio() {
+  if(!restSettings.beeps)return;
+  try {
+    const Audio=window.AudioContext || window.webkitAudioContext;
+    if(!Audio)return;
+    restAudio ||= new Audio();
+    if(restAudio.state!=='running')void restAudio.resume().catch(()=>{});
+  }catch{}
+}
+function playRestBeep(seconds) {
+  if(!restSettings.beeps || document.hidden || seconds<1 || seconds>5 || workout.lastRestBeep===seconds)return;
+  workout.lastRestBeep=seconds;
+  if(restAudio?.state!=='running')return;
+  try {
+    const now=restAudio.currentTime;
+    const tone=restAudio.createOscillator(), gain=restAudio.createGain();
+    tone.frequency.value=seconds===1?960:720;
+    gain.gain.setValueAtTime(0.001,now);
+    gain.gain.exponentialRampToValueAtTime(0.13,now+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001,now+0.11);
+    tone.connect(gain);gain.connect(restAudio.destination);
+    tone.onended=()=>{tone.disconnect();gain.disconnect();};
+    tone.start(now);tone.stop(now+0.12);
+  }catch{}
+}
 function renderWorkout(now=performance.now()) {
   const time=elapsed(now), active=sessionActive(), finished=workout.ended!==null;
   const tagged=totals(accumulateIntervals(now));
@@ -299,6 +328,7 @@ function renderWorkout(now=performance.now()) {
     return;
   }
   const secondsLeft=Math.max(0,Math.ceil(remaining/1000));
+  if(inRest)playRestBeep(secondsLeft);
   text('phaseTime',formatTime(workout.phase?time-workout.phaseStart:0));
   el('phaseTime').classList.toggle('rest-urgent',inRest && remaining<=10000);
   text('phaseHint',inRest?(secondsLeft?`Rest target in ${formatTime(secondsLeft*1000)}`:'Rest target reached'):
@@ -311,13 +341,18 @@ function renderWorkout(now=performance.now()) {
   el('openPlans').disabled=active;
   el('openPublicPlans').disabled=active;
   el('openRestSettings').disabled=active;
-  const plannedNumber=workout.phase==='set'?workout.setNumber:workout.setNumber+1;
-  const plannedExercises=active && workout.plan?.sets[plannedNumber-1];
-  const names=plannedExercises?plannedExercises.map(id=>exercises.find(item=>item.id===id)?.name || 'Unassigned'):null;
-  el('planContext').hidden=!(active && workout.plan);
-  if (active && workout.plan) text('planContext',names?
-    `${workout.plan.name} · ${inRest?'Next: ':''}Set ${plannedNumber} of ${workout.plan.sets.length} · ${names.join(' + ')}`:
-    `${workout.plan.name} · ${inRest?'Next: ':''}Extra set ${plannedNumber} · Assign exercises after ending the session`);
+  const selected=active?null:plans.find(plan=>plan.id===selectedPlanId);
+  const plannedNumber=active?(workout.phase==='set'?workout.setNumber:workout.setNumber+1):1;
+  const plannedExercises=active?workout.plan?.sets[plannedNumber-1]:selected?.rows[0]?.exerciseIds;
+  const count=active?workout.plan?.sets.length:selected?.rows.reduce((total,row)=>total+row.repeat,0);
+  const names=plannedExercises?.map(id=>exercises.find(item=>item.id===id)?.name || 'Unassigned');
+  const prefix=inRest?'Up next: ':active && workout.phase==='set'?'Current: ':'First: ';
+  const preview=names?.length?`${prefix}Set ${plannedNumber} of ${count} · ${names.join(' + ')}`:
+    active && workout.plan?`${prefix}Extra set ${plannedNumber} · Assign exercises after ending the session`:'';
+  el('planContext').hidden=!preview;
+  text('planContext',preview);
+  el('overlayPlanContext').hidden=!preview;
+  text('overlayPlanContext',preview);
   text('setTotal',formatTime(tagged.set));
   text('restTotal',formatTime(tagged.rest));
   const points=workout.points.length;
@@ -574,8 +609,8 @@ el('cloudSignOut').addEventListener('click',()=>{
   void cloudRequest('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
   text('cloudMessage','Signed out. Profiles on this device are active.');
 });
-el('startSet').addEventListener('click',()=>changePhase('set'));
-el('startRest').addEventListener('click',()=>changePhase('rest'));
+el('startSet').addEventListener('click',()=>{unlockRestAudio();changePhase('set');});
+el('startRest').addEventListener('click',()=>{unlockRestAudio();changePhase('rest');});
 el('resetWorkout').addEventListener('click',()=>resetWorkout());
 el('endWorkout').addEventListener('click',()=>endWorkout());
 
@@ -699,7 +734,7 @@ let plans=Array.isArray(savedPlans.plans)?savedPlans.plans:[];
 let selectedPlanId=typeof savedPlans.selected==='string'?savedPlans.selected:'';
 const savedRest=readSetting(restSettingsKey,{});
 let restSettings={seconds:Number.isInteger(savedRest.seconds) && savedRest.seconds>=10 && savedRest.seconds<=1800?savedRest.seconds:60,
-  overlay:savedRest.overlay===true,autoStart:savedRest.autoStart===true};
+  overlay:savedRest.overlay===true,autoStart:savedRest.autoStart===true,beeps:savedRest.beeps!==false};
 let editingPlanId='', draftRows=[];
 function persistPlans(next,selected) {
   try {if(!cloudSession)localStorage.setItem(workoutPlansKey,JSON.stringify({plans:next,selected}));} catch {return false;}
@@ -765,6 +800,7 @@ function editPlan(id='') {
 }
 el('workoutPlan').addEventListener('change',event=>{
   if(!persistPlans(plans,event.target.value)){renderPlanSelectors();status('This browser could not save the plan selection.');}
+  else renderWorkout();
 });
 el('openPlans').addEventListener('click',()=>{editPlan(selectedPlanId);el('plansDialog').showModal();});
 el('closePlans').addEventListener('click',()=>el('plansDialog').close());
@@ -843,6 +879,49 @@ el('openPublicPlans').addEventListener('click',()=>{
 });
 el('closePublicPlans').addEventListener('click',()=>el('publicPlansDialog').close());
 el('morePublicPlans').addEventListener('click',()=>void loadPublicTemplates());
+el('publicTrainingDetails').addEventListener('toggle',async event=>{
+  if(!event.currentTarget.open)return;
+  const panel=el('publicTrainingList');panel.replaceChildren();
+  text('publicTrainingStatus','Loading shared training data…');
+  try {
+    const rows=await cloudRequest('/rest/v1/workout_monitor_public_data?select=display_name,profiles,loads&order=display_name');
+    if(!Array.isArray(rows))throw Error('Invalid shared training data');
+    text('publicTrainingStatus',rows.length?'':'No training records have been shared yet.');
+    for(const data of rows){
+      const card=document.createElement('section'), title=document.createElement('h3');
+      card.className='plan-row';title.textContent=data.display_name;card.append(title);
+      const profilesTitle=document.createElement('h4');
+      profilesTitle.textContent='Shared profiles';card.append(profilesTitle);
+      for(const profile of data.profiles){
+        const line=document.createElement('p');
+        const stats=[['age',' years'],['height',' cm'],['weight',' kg'],['maxHr',' bpm max HR']].flatMap(([key,unit])=>
+          Number.isFinite(profile[key])?[profile[key]+unit]:[]);
+        if(['male','female'].includes(profile.equation))stats.push(profile.equation+' calorie equation');
+        line.textContent=[profile.name,...stats].filter(Boolean).join(' · ');card.append(line);
+      }
+      if(!data.profiles.length){const line=document.createElement('p');line.textContent='No saved profiles in this snapshot.';card.append(line);}
+      const historyTitle=document.createElement('h4');historyTitle.textContent='Shared exercise history';card.append(historyTitle);
+      const groups=new Map();
+      for(const load of data.loads){
+        if(typeof load.name!=='string' || !Number.isFinite(load.kg))continue;
+        const group=groups.get(load.name) || [];group.push(load);groups.set(load.name,group);
+      }
+      for(const [name,loads] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
+        const group=document.createElement('details'), heading=document.createElement('summary'), list=document.createElement('ul');
+        const max=loads.reduce((highest,load)=>Math.max(highest,load.kg),0);
+        heading.textContent=`${name} · highest ${max} kg`;
+        for(const load of loads){
+          const item=document.createElement('li');
+          const recorded=load.label || (load.at && !Number.isNaN(Date.parse(load.at))?new Date(load.at).toLocaleString():'');
+          item.textContent=[load.kg+' kg',Number.isFinite(load.reps)?load.reps+' reps':'',recorded].filter(Boolean).join(' · ');
+          list.append(item);
+        }
+        group.append(heading,list);card.append(group);
+      }
+      panel.append(card);
+    }
+  }catch{text('publicTrainingStatus','Could not load shared training data. Close and reopen this section to try again.');}
+});
 async function updatePublishedPlan(publish) {
   const sourceId=editingPlanId;
   if(!cloudSession || !sourceId || el('publishPlan').disabled)return;
@@ -860,12 +939,14 @@ el('publishPlan').addEventListener('click',()=>void updatePublishedPlan(true));
 el('unpublishPlan').addEventListener('click',()=>void updatePublishedPlan(false));
 el('openRestSettings').addEventListener('click',()=>{
   el('restSeconds').value=restSettings.seconds;el('restOverlayEnabled').checked=restSettings.overlay;
+  el('restBeepsEnabled').checked=restSettings.beeps;
   el('autoStartSet').checked=restSettings.autoStart;text('restSettingsMessage','');el('restDialog').showModal();
 });
 el('closeRestSettings').addEventListener('click',()=>el('restDialog').close());
 el('restForm').addEventListener('submit',event=>{
   event.preventDefault();
-  const next={seconds:el('restSeconds').valueAsNumber,overlay:el('restOverlayEnabled').checked,autoStart:el('autoStartSet').checked};
+  const next={seconds:el('restSeconds').valueAsNumber,overlay:el('restOverlayEnabled').checked,
+    autoStart:el('autoStartSet').checked,beeps:el('restBeepsEnabled').checked};
   try {localStorage.setItem(restSettingsKey,JSON.stringify(next));}
   catch {text('restSettingsMessage','This browser could not save the rest settings.');return;}
   restSettings=next;el('restDialog').close();
