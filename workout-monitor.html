@@ -19,15 +19,24 @@
 </section>
 <div class="actions workout"><button class="primary" id="startSet" aria-pressed="false">SET</button><button class="rest-button" id="startRest" aria-pressed="false" disabled>REST</button><button id="resetWorkout">RESET</button><button class="end-button" id="endWorkout" disabled>END SESSION</button></div>
 <section class="card plan-control" aria-label="Workout plan">
-<div class="actions"><label>Workout plan <select id="workoutPlan"></select></label><button id="openPlans" type="button">Edit plans</button><button id="openRestSettings" type="button">Rest settings</button></div>
+<div class="actions"><label>Workout plan <select id="workoutPlan"></select></label><button id="openPlans" type="button">Edit plans</button><button id="openPublicPlans" type="button">Public workout library</button><button id="openRestSettings" type="button">Rest settings</button></div>
 <p class="plan-context" id="planContext" hidden></p>
 </section>
 <dialog id="plansDialog" aria-labelledby="plansHeading">
 <form id="planForm"><div class="bar"><h2 id="plansHeading">Workout plans</h2><button id="newPlan" type="button">New plan</button></div>
 <div class="profile-fields"><label>Saved plan<select id="planToEdit"></select></label><label>Plan name<input id="planName" maxlength="60" required></label></div>
 <div id="planRows"></div>
+<div id="planPublishActions" hidden><p>Publish the saved plan as a public template. Anyone can browse or copy its name, exercises, and set counts.</p>
+<div class="actions"><button id="publishPlan" type="button">Publish saved plan</button><button id="unpublishPlan" type="button">Unpublish plan</button></div></div>
 <div class="actions"><button id="addPlanRow" type="button">Add set</button><button id="closePlans" type="button">Close</button><button class="primary">Save plan</button></div>
 <p id="planMessage" role="status"></p></form></dialog>
+<dialog id="publicPlansDialog" aria-labelledby="publicPlansTitle">
+<div class="bar"><h2 id="publicPlansTitle">Public workout library</h2><button type="button" id="closePublicPlans">Close</button></div>
+<p>Browse published training templates. Copy one to your workout plans to use or edit it.</p>
+<p id="publicPlanStatus" role="status"></p>
+<div id="publicPlanList"></div>
+<div class="actions"><button type="button" id="morePublicPlans" hidden>Load more plans</button></div>
+</dialog>
 <dialog id="restDialog" aria-labelledby="restHeading">
 <form id="restForm" class="rest-options"><h2 id="restHeading">Rest settings</h2>
 <label>Ideal rest (seconds) <input id="restSeconds" type="number" min="10" max="1800" step="1" required></label>
@@ -300,6 +309,7 @@ function renderWorkout(now=performance.now()) {
   if (showOverlay) text('restOverlayTime',secondsLeft);
   el('workoutPlan').disabled=active;
   el('openPlans').disabled=active;
+  el('openPublicPlans').disabled=active;
   el('openRestSettings').disabled=active;
   const plannedNumber=workout.phase==='set'?workout.setNumber:workout.setNumber+1;
   const plannedExercises=active && workout.plan?.sets[plannedNumber-1];
@@ -396,6 +406,7 @@ const cloudUrl='https://gcfbtrewueuqonikswwa.supabase.co';
 const cloudPublishableKey='sb_publishable_WJ3zddzeA2shhOebqJk7yw_mhfXWYWZ';
 const cloudTable='/rest/v1/workout_monitor_profiles';
 const plansTable='/rest/v1/workout_monitor_plans';
+const publicPlansTable='/rest/v1/workout_monitor_public_templates';
 const loadsTable='/rest/v1/workout_monitor_load_sessions';
 let cloudSession=null, deviceProfiles=null, cloudBusy=false;
 let devicePlans=null, loadHistory=new Map(), savingLoads=false;
@@ -456,7 +467,7 @@ function cloudPlanDoc(plan) {
     exerciseNames:row.exerciseIds.map(id=>exercises.find(e=>e.id===id)?.name),
     exerciseKinds:row.exerciseIds.map(id=>exercises.find(e=>e.id===id)?.kind)}))}};
 }
-function applyCloudPlans(docs) {
+function hydratePlanDocs(docs) {
   const ids=new Map(exercises.map(e=>[exerciseNameKey(e.name),e.id]));
   const additional=[];
   const byName=(name,kind)=>{
@@ -476,7 +487,11 @@ function applyCloudPlans(docs) {
   if(additional.length){
     exercises=[...exercises,...additional].sort((a,b)=>a.name.localeCompare(b.name));
   }
-  persistPlans(next.sort((a,b)=>a.name.localeCompare(b.name)),next.some(p=>p.id===selectedPlanId)?selectedPlanId:'');
+  return next.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function applyCloudPlans(docs) {
+  const next=hydratePlanDocs(docs);
+  persistPlans(next,next.some(p=>p.id===selectedPlanId)?selectedPlanId:'');
 }
 async function upsertCloudPlans(items,importing=false) {
   if(!items.length)return;
@@ -745,6 +760,7 @@ function editPlan(id='') {
   editingPlanId=plan?.id || '';
   draftRows=plan ? plan.rows.map(row=>({repeat:row.repeat,exerciseIds:[...row.exerciseIds]})) : [{repeat:1,exerciseIds:['']}];
   el('planName').value=plan?.name || '';
+  el('planPublishActions').hidden=!(cloudSession && plan);
   text('planMessage','');renderPlanSelectors();renderPlanRows();
 }
 el('workoutPlan').addEventListener('change',event=>{
@@ -782,6 +798,66 @@ el('planForm').addEventListener('submit',async event=>{
   }
   el('plansDialog').close();
 });
+let publicOffset=0, publicBusy=false;
+const publicPageSize=30;
+async function loadPublicTemplates(reset=false) {
+  if(publicBusy)return;
+  publicBusy=true;el('morePublicPlans').disabled=true;
+  if(reset){publicOffset=0;el('publicPlanList').replaceChildren();el('morePublicPlans').hidden=true;}
+  text('publicPlanStatus','Loading public plans…');
+  try{
+    const rows=await cloudRequest(publicPlansTable+'?select=template_id,title,rows,updated_at'+
+      '&order=updated_at.desc,template_id.desc&limit='+publicPageSize+'&offset='+publicOffset);
+    if(!Array.isArray(rows))throw Error('Could not read the public library.');
+    publicOffset+=rows.length;
+    el('morePublicPlans').hidden=rows.length<publicPageSize;
+    text('publicPlanStatus',publicOffset?'':'No plans have been published yet.');
+    for(const template of rows){
+      if(typeof template.title!=='string' || !Array.isArray(template.rows))continue;
+      const card=document.createElement('section'), heading=document.createElement('h3'), steps=document.createElement('ol');
+      card.className='plan-row';heading.textContent=template.title;
+      for(const step of template.rows){
+        const item=document.createElement('li');
+        item.textContent=(step.exerciseNames || []).join(' + ')+' × '+step.repeat;
+        steps.append(item);
+      }
+      const copy=planButton('Copy to my plans',async()=>{
+        if(copy.disabled || sessionActive())return;
+        copy.disabled=true;
+        try{
+          const [plan]=hydratePlanDocs([{id:crypto.randomUUID(),name:template.title,rows:template.rows}]);
+          if(!plan)throw Error('This template has no valid sets.');
+          if(cloudSession)await upsertCloudPlans([plan]);
+          else localStorage.setItem(exerciseKey,JSON.stringify(exercises));
+          if(!persistPlans([...plans,plan].sort((a,b)=>a.name.localeCompare(b.name)),plan.id))throw Error('Could not save the copied plan on this device.');
+          copy.textContent='Copied';text('publicPlanStatus',`${plan.name} added to your plans.`);
+        }catch(error){copy.disabled=false;text('publicPlanStatus',error.message || 'Could not copy the plan.');}
+      });
+      card.append(heading,steps,copy);el('publicPlanList').append(card);
+    }
+  }catch{el('morePublicPlans').hidden=false;text('publicPlanStatus','Could not load the public library. Try again.');}
+  finally{publicBusy=false;el('morePublicPlans').disabled=false;}
+}
+el('openPublicPlans').addEventListener('click',()=>{
+  el('publicPlansDialog').showModal();void loadPublicTemplates(true);
+});
+el('closePublicPlans').addEventListener('click',()=>el('publicPlansDialog').close());
+el('morePublicPlans').addEventListener('click',()=>void loadPublicTemplates());
+async function updatePublishedPlan(publish) {
+  const sourceId=editingPlanId;
+  if(!cloudSession || !sourceId || el('publishPlan').disabled)return;
+  el('publishPlan').disabled=el('unpublishPlan').disabled=true;
+  try {
+    const result=await cloudRequest('/rest/v1/rpc/workout_monitor_'+(publish?'publish':'unpublish')+'_template',{
+      method:'POST',body:{source_id:sourceId},token:await onlineToken()
+    });
+    text('planMessage',publish?'Saved plan published to the public library.':
+      result?'Plan removed from the public library.':'This plan was not published.');
+  }catch(error){text('planMessage',error.message || 'Could not update the public library.');}
+  finally{el('publishPlan').disabled=el('unpublishPlan').disabled=false;}
+}
+el('publishPlan').addEventListener('click',()=>void updatePublishedPlan(true));
+el('unpublishPlan').addEventListener('click',()=>void updatePublishedPlan(false));
 el('openRestSettings').addEventListener('click',()=>{
   el('restSeconds').value=restSettings.seconds;el('restOverlayEnabled').checked=restSettings.overlay;
   el('autoStartSet').checked=restSettings.autoStart;text('restSettingsMessage','');el('restDialog').showModal();
